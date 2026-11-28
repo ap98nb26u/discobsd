@@ -133,6 +133,7 @@ extern char     *archname;
 #define ARCH_PIC32      1
 #define ARCH_STM32      2
 #define ARCH_GBA        3
+#define ARCH_ESP32      4
 
 /*
  * For each architecture, a set of CPU's may be specified as supported.

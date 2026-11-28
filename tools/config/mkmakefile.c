@@ -487,6 +487,11 @@ makefile(void)
             printf("%s: signals are not supported on gba\n", sig->sig_name);
             exit(1);
 
+        case ARCH_ESP32:
+            /* The ESP32 has no board GPIO pins to bind signals to. */
+            printf("%s: signals are not supported on esp32\n", sig->sig_name);
+            exit(1);
+
         default:
             printf("architecture type must be specified\n");
             exit(1);
