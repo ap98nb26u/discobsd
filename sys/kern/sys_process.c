@@ -111,6 +111,8 @@ procxmt()
 ok:
 #elif __thumb2__ || __thumb__
         /* XXX FRAME */
+#elif __XTENSA__
+        /* XXX FRAME */
 #else
 #error "user frame for unknown architecture"
 #endif
@@ -124,6 +126,8 @@ ok:
 #ifdef __mips__
         u.u_frame->tf_status |= ST_RP;
 #elif __thumb2__ || __thumb__
+        /* XXX FRAME */
+#elif __XTENSA__
         /* XXX FRAME */
 #else
 #error "single step process status for unknown architecture"
