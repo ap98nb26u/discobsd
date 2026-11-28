@@ -1,0 +1,13 @@
+architecture    "esp32"
+cpu             "LX6"
+board           "M5STACK_BASIC"
+ldscript        "kern_esp32.ldscript"
+options         "CPU_KHZ=40000"          # clock left by the ROM (measured); 240 MHz later
+options         "BUS_KHZ=40000"
+options         "DIAGNOSTIC"
+device          uart1
+options         "UART_BAUD=115200"
+options         "CONS_MAJOR=UART_MAJOR"
+options         "CONS_MINOR=0"
+config          unix    root on md0a     # no md yet: panics at root mount (first milestone)
+                        swap on md0b

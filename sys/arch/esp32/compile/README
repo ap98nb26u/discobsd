@@ -1,0 +1,19 @@
+Kernel build directories:
+
+    M5BASIC/  - M5Stack Basic (ESP32-D0WDQ6-V3, Xtensa LX6, 520K SRAM,
+                16M flash, no PSRAM).  Uniprocessor kernel on the PRO CPU,
+                console on UART0 (the USB serial port, 115200 baud).  Runs
+                on real hardware and on Espressif's QEMU (make run).  Work
+                in progress: it boots to "panic: No root filesystem found!"
+                as there is no root device yet.
+
+To build and run under QEMU:
+
+    cd sys/arch/esp32/compile/M5BASIC
+    ../../../../../tools/bin/config Config
+    make
+    make run
+
+To write it to the board (ESP32 ROM loader at flash offset 0x1000):
+
+    esptool --chip esp32 -p /dev/ttyACM0 write-flash 0x1000 unix.bin
