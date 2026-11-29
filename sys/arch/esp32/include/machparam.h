@@ -11,7 +11,7 @@
 #ifndef ENDIAN
 
 #define MACHINE         "esp32"
-#define MACHINE_ARCH    "esp32"
+#define MACHINE_ARCH    "xtensa"
 
 /*
  * Definitions for byte order,
@@ -61,18 +61,10 @@
 #endif
 /*
  * Kernel table sizes. Deep shell pipelines are bounded by these: each
- * `|` is a pipe() = 1 inode + 2 file-table entries + (per stage) 1 proc.
- * Measured on real GBAED hardware: a
- * cat-pipeline ran fine to 9 stages but "file: table full" / "cannot make
- * pipe" at 10 (9 pipes = 18 file entries + ~6 baseline = the old NFILE 24).
- * NFILE is the first wall (2 entries per pipe), then NINODE (1 per pipe),
- * then NPROC (1 per stage). Raised to roughly double the usable depth
- * (~18-stage pipelines): NFILE 40 -> ~18 pipes, NINODE 32 and NPROC 28
- * keep pace. Cost is IWRAM .bss (struct file 24B, inode 108B, proc ~92B;
- * NNAMECACHE and SMAPSIZ scale off these), which must stay below the
- * syscall vector SYSVEC at 0x03007E00 - the ldscript ASSERT enforces it,
- * and on GBAED only ~130 bytes are left there now.  Shared by
- * both the GBA (ROM-root) and GBAED builds - rebuild both when changing these.
+ * `|` is a pipe() = 1 inode + 2 file-table entries + (per stage) 1 proc,
+ * so NFILE 40 allows about 18 pipes.  The tables live in the kernel's
+ * .bss (KDRAM in kern_esp32.ldscript): struct file 24B, inode 108B,
+ * proc ~92B, and NNAMECACHE and SMAPSIZ scale off these.
  */
 #ifndef NPROC
 #define NPROC           28                      /* number of processes */
@@ -103,18 +95,10 @@
 /* start and end adress of kernel data: declared in ldscript. */
 extern char __kernel_data_start[], __kernel_data_end[];
 /*
- * The user memory window (USERRAM in the kernel linker scripts), for code
- * that needs its bounds as constants: the kernel, and userland tools (ps,
- * w) that read another process's stack from memory or swap. Keep in sync
- * with USERRAM by hand.
- *
- * The window's start is the same for every GBA kernel, but its end is not
- * (GBA 64K, GBAED 249K, and the GBA kernel's grows to 249K at boot when it
- * runs from an EverDrive: gba_user_end, set by md_machdep_swap()), while
- * userland is built once for all. So in userland USER_DATA_END asks the
- * running kernel (machdep.user_end, see <machine/cpu.h>), once. Assembly
- * and compilers other than gcc (the native Smaller-C) get the GBA build's
- * smallest value.
+ * The user memory window, D view (USERRAM in kern_esp32.ldscript), for
+ * code that needs its bounds as constants: the kernel, and userland tools
+ * (ps, w) that read another process's stack from memory or swap.  The
+ * ldscript ASSERTs that USERRAM matches these.
  */
 #define USER_DATA_START         0x3FFE8000
 #define USER_DATA_END           0x40000000
@@ -136,16 +120,10 @@ extern char __kernel_data_start[], __kernel_data_end[];
  */
 #define USIZE           4096
 /*
- * Initial user stack size. This port has no MMU and no stack-fault growth
- * (the whole USERRAM window - 64K on GBA, 249K on GBAED - is directly
- * accessible, so a deep user stack never faults), which once let p_ssize
- * stay frozen at this value while a process's stack grew past it -
- * swapout()/swapin() (vm_swap.c) save only p_ssize bytes from the top, so a
- * deep stack was truncated across a swap and e.g. a shell building a
- * >=6-stage pipeline silently produced 0 bytes. That is now fixed by
- * growing p_ssize (and p_saddr) from the live sp on every kernel entry, in
- * gba/syscall.c, exactly as the pic32 port does in its exception.c - so
- * this value is just the starting size, matching pic32.
+ * Initial user stack size.  There is no MMU, so a growing user stack
+ * never faults; instead syscall() grows p_ssize (and p_saddr) from the
+ * live sp on every entry, as pic32 does, so that swapout() saves the
+ * whole stack.  This is just the starting size, matching pic32.
  */
 #define SSIZE           2048            /* initial stack size (bytes) */
 
@@ -167,15 +145,12 @@ extern char __kernel_data_start[], __kernel_data_end[];
  */
 #define USERMODE(ps)    ((ps) & PS_UM)
 /*
- * Always true. hardclock() (kern_clock.c) only calls softclock() - which
- * runs due callout-queue entries, including tsleep()'s timeout wakeup via
- * endtsleep() - when "needsoft && BASEPRI(ps)" is true. stm32 tests
- * Cortex-M's BASEPRI register here; the GBA has no priority hardware and
- * its IRQ handling is a single, non-nested level (gba_intr_handler in
- * locore0.S), so it is always safe to run softclock(). A 0 here (the
- * stm32 stub value) would let timeouts expire without ever firing.
+ * hardclock() (kern_clock.c) calls softclock() - which runs due
+ * callout-queue entries, including tsleep()'s timeout wakeup via
+ * endtsleep() - only when "needsoft && BASEPRI(ps)": when the interrupted
+ * code ran at interrupt level 0 (PS.INTLEVEL), i.e. nothing was masked.
  */
-#define BASEPRI(ps)    ((ps & 0xf) == 0) /* softclock runs if only interrupt level == 0 */
+#define BASEPRI(ps)     (((ps) & 0xf) == 0)
 
 #define noop()          asm volatile("nop")
 

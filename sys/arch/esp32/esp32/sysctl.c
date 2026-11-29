@@ -221,8 +221,9 @@ ucall(void)
 
 /*
  * Fetch the word at addr from flash memory or i/o port.
- * A pic32 system call (there user mode cannot read flash); a GBA process
- * can read ROM and I/O directly (no MMU), so it is not implemented here.
+ * A pic32 system call (there user mode cannot read flash); an ESP32
+ * process can read flash (once mapped) and I/O directly (no memory
+ * protection), so it is not implemented here.
  */
 void
 ufetch(void)

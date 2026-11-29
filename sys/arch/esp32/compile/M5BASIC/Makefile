@@ -43,8 +43,6 @@ LDFLAGS+=	-static
 # LDSCRIPT quoted - fine for the shell in LDFLAGS, but quotes in a prereq
 # would be taken as part of the filename). GNU make strips them with subst.
 LDSCRIPT_DEP=	${_confdir}/$(subst ",,${LDSCRIPT})
-## libgcc for this CPU (thumb, no FPU), as the compiler finds it.
-#LDADD:=		$(shell ${CC} ${CMACHCPU} -mthumb -print-libgcc-file-name)
 
 # compile rules: rules are named COMPILE_${SUFFIX}
 # SUFFIX is the file suffix, capitalized (e.g. C for a .c file).
@@ -96,10 +94,10 @@ CFILES = $S/kern/exec_aout.c $S/kern/exec_conf.c $S/kern/exec_elf.c \
 #	${SYSTEM_LD_TAIL}
 SYSTEM_OBJ=	locore0.o locore.o ${OBJS} ioconf.o
 
-# The plain GBA kernel links its root filesystem image (options
-# MD_ROOTIMAGE, md0a); GBAED roots on the SD card instead.
-#MDROOT_OFORMAT=	elf32-littlearm
-MDROOT_ARCH=	${_arch}
+# With options MD_ROOTIMAGE a root image is linked into the kernel for
+# md0a (see conf/mdroot.mk).  M5BASIC keeps its root in flash instead.
+MDROOT_OFORMAT=	elf32-xtensa-le
+MDROOT_ARCH=	xtensa
 include		$S/conf/mdroot.mk
 SYSTEM_DEP=	Makefile ioconf.c machine sys .deps ${LDSCRIPT_DEP} ${SYSTEM_OBJ}
 SYSTEM_LD_HEAD=	sh $S/conf/newvers.sh > vers.c; ${CC} ${CFLAGS} -c vers.c; rm -f $@

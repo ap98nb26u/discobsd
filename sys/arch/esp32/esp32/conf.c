@@ -26,10 +26,6 @@
 #endif
 #include <esp32/dev/uart.h>
 
-#ifdef SD_ENABLED
-#include <gba/dev/sd.h>
-#endif
-
 #ifdef PTY_ENABLED
 #include <sys/pty.h>
 #endif
@@ -120,7 +116,7 @@ const struct bdevsw bdevsw[] = {
 	{	/* 5 - spirams */
 		NOBDEV
 	},
-	{	/* 6 - md: memory disk (GBA: root + swap; GBAED: PSRAM swap) */
+	{	/* 6 - md: memory disk */
 #ifdef MD_ENABLED
 		mdopen,		mdclose,	mdstrategy,
 		mdsize,		mdioctl,	0

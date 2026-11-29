@@ -1,11 +1,20 @@
 #
-# M5Stack (M5BASIC)
-# =====================================
+# Generic kernel configuration for the ESP32 family.
 #
-# To build the kernel, use:
+# This file lists the devices and options available for the esp32
+# platform.  It is a reference, not a build configuration: config(8)
+# never reads it, and some entries may be board- or chip-specific.
+# Each board has its own configuration in sys/arch/esp32/compile/*/Config;
+# start a new one from this file.  When a device or option is added to a
+# board's Config, list it here as well.
+#
+# Boards:
+#   M5BASIC     M5Stack Basic (ESP32, Xtensa LX6)
+#   (planned)   M5Stack CoreS3 SE (ESP32-S3, Xtensa LX7)
+#
+# The values below are those of M5BASIC.  To build a kernel:
 #   cd sys/arch/esp32/compile/M5BASIC
-#   tools/bin/config Config
-#   make clean
+#   ../../../../../tools/bin/config Config
 #   make
 #
 architecture    "esp32"
