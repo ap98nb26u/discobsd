@@ -263,6 +263,19 @@ _exc_save:	/* common: a1 = frame, a2..a15 untouched */
 	mov	a6, a1			/* arg0 of the call4 callee = a2 */
 	call4	trap
 
+	/*
+	 * syscall() spilled the user windows, so only this one is live.
+	 * Make WINDOWSTART say so (also clears stale bits after exec).
+	 */
+	l32i	a0, a1, TF_CAUSE
+	bnei	a0, 1, 1f		/* if not syscall, do not touch (interrupts or so) */
+	rsr	a0, WINDOWBASE
+	movi	a2, 1
+	ssl	a0			/* set up a left shift by WINDOWBASE */
+	sll	a2, a2			/* a2 <- 1 << WINDOWBASE */
+	wsr	a2, WINDOWSTART
+	rsync
+1:
 	/* Back with EXCM set so nothing can interrupt the restore. */
 	l32i	a0, a1, TF_PS
 	wsr	a0, PS

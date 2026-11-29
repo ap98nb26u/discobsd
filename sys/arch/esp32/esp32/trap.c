@@ -14,6 +14,7 @@
 #define CPU_INT_TIMER0		6	/* CCOMPARE0: see clock.c */
 
 void clock_intr(struct trapframe *f);
+void syscall(struct trapframe *f);
 
 static void
 dumpregs(struct trapframe *f)
@@ -48,6 +49,14 @@ trap(struct trapframe *f)
 			enabled &= ~pending;
 			__asm__ volatile("wsr %0, intenable; rsync" :: "a"(enabled));
 		}
+		break;
+
+	case EXCCAUSE_SYSCALL:	/* 1 */
+		if (!USERMODE(f->tf_ps)) {
+			dumpregs(f);
+			panic("kernel syscall");
+		}
+		syscall(f);
 		break;
 
 	default:
