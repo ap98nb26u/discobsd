@@ -68,18 +68,15 @@ SYSTEM_LD_TAIL=	${SIZE} $@; cp $@ $@.elf; \
 		    --flash-size 16MB -o $@.bin $@; \
 		${OBJDUMP} -d -S $@ > $@.dis
 
-QEMU=		/opt/qemu-esp-9.2.2/bin/qemu-system-xtensa
+QEMU?=		/opt/qemu-esp-9.2.2/bin/qemu-system-xtensa
 
-flash.bin: unix.bin
+flash.bin: unix
 	dd if=/dev/zero bs=1M count=16 2>/dev/null | tr '\000' '\377' > $@
 	dd if=unix.bin of=$@ bs=4096 seek=1 conv=notrunc 2>/dev/null
 
 run: flash.bin
 	timeout --foreground 15 ${QEMU} -nographic -machine esp32 \
 	    -drive file=flash.bin,if=mtd,format=raw; true
-
-write-flash: unix.bin
-	esptool --chip esp32 -p /dev/ttyACM0 write-flash 0x1000 $<
 
 %LOAD
 
