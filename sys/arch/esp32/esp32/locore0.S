@@ -263,6 +263,7 @@ _exc_save:	/* common: a1 = frame, a2..a15 untouched */
 	mov	a6, a1			/* arg0 of the call4 callee = a2 */
 	call4	trap
 
+_exc_restore:	/* a1 = frame */
 	/*
 	 * syscall() spilled the user windows, so only this one is live.
 	 * Make WINDOWSTART say so (also clears stale bits after exec).
@@ -309,6 +310,19 @@ _exc_save:	/* common: a1 = frame, a2..a15 untouched */
 	rfe
 
 /*
+ * void _exc_return(struct trapframe *f): leave the kernel through the
+ * restore path of _exc_save, with the registers in *f.  For the first
+ * entry to user mode (init); never returns.
+ */
+	.global	_exc_return
+	.type	_exc_return, @function
+	.align	4
+_exc_return:
+	entry	a1, 16
+	mov	a1, a2
+	j	_exc_restore
+
+/*
  * Entry point.  The ROM jumps here; nothing of its state is kept.
  */
 	.global	_start
@@ -344,10 +358,23 @@ _start:
 	addi	a2, a2, 4
 	j	1b
 2:
+
+	/*
+	 * Clear u0 and u as well: they are outside .bss, and the MI boot
+	 * path relies on u starting zeroed (u_signal, u_dsize, the uids...).
+	 */
+	movi	a2, u0
+	movi	a3, u_end
+3:	bgeu	a2, a3, 4f
+	s32i	a0, a2, 0
+	addi	a2, a2, 4
+	j	3b
+4:
+
 	/* C environment: level 0 later from main(), WOE=1. */
 	movi	a2, PS_INTLEVEL(15) | PS_WOE
 	wsr	a2, PS
 	rsync
 
 	call4	main
-	j	.
+	call4	init_usermode		/* never return */

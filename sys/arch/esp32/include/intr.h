@@ -28,7 +28,6 @@ static inline void splx(int s)  { asm volatile("wsr %0, ps; rsync" :: "a"(s) : "
 #define splclock()	splhigh()
 #define splsoftclock()	spl0() /* callouts run with interrupts on, as on pic32 */
 #define splnet()	spl0() /* no network interrupts yet; as on pic32 */
-#define splnet()	spl0()	/* no network interrupts yet; as on pic32 */
 
 #endif	/* KERNEL */
 

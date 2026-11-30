@@ -255,16 +255,39 @@ longjmp:
 
 /*
  * icode: copied into the user window as process 1 to exec /sbin/init.
- * XXX placeholder: the real code needs the syscall ABI, and must be
- * stored for the instruction view of SRAM1 (see below).
+ * The text part (icode .. icodetext_end) runs from the instruction view
+ * of SRAM1, so the kernel reverses its words after the copy (see
+ * init_usermode()); the data part after it is read through the data view.
+ * Addresses handed to the kernel are data-view addresses: ICODE_D().
  */
+#define ICODE_D(x)	(__user_data_start + ((x) - icode))
+
 	.section .rodata
 	.align	4
-	.globl	icode, icodeend, initflags
+	.global	icode, icodetext_end, icodeend, initflags
+	.begin	no-transform
 icode:
-	.word	0
+	j	1f			/* skip the literals: l32r looks backwards */
+	.align	4
+2:	.word	ICODE_D(etcinit)
+3:	.word	ICODE_D(argv)
+1:	l32r	a6, 2b			/* execv(path, */
+	l32r	a3, 3b			/*       argv) */
+	movi	a2, 11			/* SYS_execv */
+	syscall
+	mov	a6, a2			/* exit(-errno) if it failed */
+	movi	a2, 1			/* SYS_exit */
+	syscall
+4:	j	4b
+	.align	4
+icodetext_end:
+	.end	no-transform
+etcinit:
+	.asciz	"/sbin/init"
 initflags:
 	.ascii	"-\0\0\0\0\0\0\0\0\0\0"	/* space for options */
 	.align	4
+argv:
+	.word	ICODE_D(etcinit + 6), ICODE_D(initflags), 0
 icodeend:
 	.text

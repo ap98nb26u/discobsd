@@ -560,6 +560,50 @@ copyin(caddr_t from, caddr_t to, u_int nbytes)
 
 	return 0;
 }
+
+void _exc_return(struct trapframe *) __attribute__((noreturn));
+
+/*
+ * Reverse the order of the words in [d, d + len): text stored through
+ * the data view of SRAM1 then reads in order through the instruction
+ * view.  len is a multiple of 4.
+ */
+static void
+user_text_reverse(caddr_t d, size_t len)
+{
+	u_int *lo = (u_int *)d, *hi = (u_int *)(d + len) - 1, w;
+
+	while (lo < hi) {
+		w = *lo;
+		*lo++ = *hi;
+		*hi-- = w;
+	}
+}
+
+/*
+ * Called by _start when main() returns in process 1: enter user mode
+ * at icode, which main() copied to the start of the user window.
+ */
+void
+init_usermode(void)
+{
+	extern const char icode[], icodetext_end[], __user_text_end[];
+	struct trapframe tf;
+	size_t t = icodetext_end - icode;
+
+	user_text_reverse((caddr_t)__user_data_start, t);
+
+	bzero(&tf, sizeof(tf));
+	tf.tf_pc = (u_int)__user_text_end - t;	/* icode, instruction view */
+	tf.tf_sp = USER_DATA_END - 16;
+	tf.tf_ps = PS_UM | PS_WOE | PS_EXCM;
+	tf.tf_cause = 1;	/* as a syscall: reset WINDOWSTART */
+	u.u_frame = &tf;
+
+	splhigh();
+	_exc_return(&tf);
+}
+
 _Static_assert(__builtin_offsetof(struct proc, p_addr) == 60, "P_ADDR in locore.S");
 _Static_assert(__builtin_offsetof(struct user, u_procp) == 0, "U_PROCP in locore.S");
 _Static_assert(sizeof(struct user) <= USIZE, "struct user too big");
