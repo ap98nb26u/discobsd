@@ -114,6 +114,29 @@ wdt_disable(void)
 }
 
 /*
+ * Map the root filesystem image, FS_SIZE bytes at FS_FLASH in flash,
+ * into the DROM window at __fs_start through the PRO CPU's flash cache,
+ * for md0a.
+ */
+static void
+flash_map_root(void)
+{
+	extern char FS_FLASH[], FS_SIZE[], __fs_start[];
+	unsigned r;
+
+	Cache_Read_Disable(0);
+	Cache_Flush(0);
+	r = cache_flash_mmu_set(0, 0, (unsigned)__fs_start,
+		(unsigned)FS_FLASH, 64, (unsigned)FS_SIZE / 0x10000);
+	DPORT_PRO_CACHE_CTRL1 &= ~PRO_CACHE_MASK_DROM0;
+	Cache_Read_Enable(0);
+	if (r != 0) {
+		printf("flash_map_root: cache_flash_mmu_set error %u\n", r);
+		panic("flash_map_root");
+	}
+}
+
+/*
  * Machine dependent startup code.
  */
 void
@@ -126,6 +149,8 @@ startup(void)
 #if CONS_MAJOR == UART_MAJOR
 	uartinit(CONS_MINOR);
 #endif
+
+	flash_map_root();
 
 	/*
 	 * Always a normal (multi-user) boot: there is no boot prompt or button

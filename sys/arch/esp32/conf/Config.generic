@@ -31,7 +31,9 @@ options         "BUS_KHZ=40000"             # Frequency of peripheral bus
 #options        "GLOBAL_DEBUG"              # Enable debugging
 options         "DIAGNOSTIC"                # Enable diagnostics
 
-# no md yet, panics at root mount
+# Memory disk (dev/md.c): md0a is a read-only root image in flash, seen
+# through the cache in the DROM window; md0b is swap in RAM.
+device          md0
 config          unix    root on md0a
                         swap on md0b
 

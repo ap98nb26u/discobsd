@@ -1,6 +1,7 @@
 PARAM = -DM5STACK_BASIC
 PARAM += -DLX6
 PARAM += -DUART1_ENABLED
+PARAM += -DMD_ENABLED
 PARAM += -DCONS_MINOR=0
 PARAM += -DCONS_MAJOR=UART_MAJOR
 PARAM += -DUART_BAUD=115200
@@ -60,8 +61,8 @@ OBJS = exec_aout.o exec_conf.o exec_elf.o exec_script.o exec_subr.o \
 	ufs_bmap.o ufs_dsort.o ufs_fio.o ufs_inode.o ufs_mount.o \
 	ufs_namei.o ufs_subr.o ufs_syscalls.o ufs_syscalls2.o \
 	vfs_vnops.o vm_sched.o vm_swap.o vm_swp.o cons.o mem.o swap.o \
-	clock.o conf.o machdep.o mpu.o sig_machdep.o syscall.o sysctl.o \
-	trap.o uart.o 
+	md.o clock.o conf.o machdep.o mpu.o sig_machdep.o syscall.o \
+	sysctl.o trap.o uart.o 
 
 CFILES = $S/kern/exec_aout.c $S/kern/exec_conf.c $S/kern/exec_elf.c \
 	$S/kern/exec_script.c $S/kern/exec_subr.c $S/kern/init_main.c \
@@ -80,7 +81,7 @@ CFILES = $S/kern/exec_aout.c $S/kern/exec_conf.c $S/kern/exec_elf.c \
 	$S/kern/ufs_subr.c $S/kern/ufs_syscalls.c \
 	$S/kern/ufs_syscalls2.c $S/kern/vfs_vnops.c $S/kern/vm_sched.c \
 	$S/kern/vm_swap.c $S/kern/vm_swp.c $S/dev/cons.c $S/dev/mem.c \
-	$S/dev/swap.c $S/arch/esp32/esp32/clock.c \
+	$S/dev/swap.c $S/dev/md.c $S/arch/esp32/esp32/clock.c \
 	$S/arch/esp32/esp32/conf.c $S/arch/esp32/esp32/machdep.c \
 	$S/arch/esp32/esp32/mpu.c $S/arch/esp32/esp32/sig_machdep.c \
 	$S/arch/esp32/esp32/syscall.c $S/arch/esp32/esp32/sysctl.c \
@@ -110,10 +111,15 @@ SYSTEM_LD_TAIL=	${SIZE} $@; cp $@ $@.elf; \
 		${OBJDUMP} -d -S $@ > $@.dis
 
 QEMU?=		/opt/qemu-esp-9.2.2/bin/qemu-system-xtensa
+FSIMG?=		$S/../distrib/esp32/rootfs.img
 
-flash.bin: unix
+# The root image goes at FS_FLASH in kern_esp32.ldscript:
+# seek=256 blocks of 4096 = 0x100000.
+flash.bin: unix $(wildcard ${FSIMG})
 	dd if=/dev/zero bs=1M count=16 2>/dev/null | tr '\000' '\377' > $@
 	dd if=unix.bin of=$@ bs=4096 seek=1 conv=notrunc 2>/dev/null
+	if [ -f ${FSIMG} ]; then \
+	    dd if=${FSIMG} of=$@ bs=4096 seek=256 conv=notrunc 2>/dev/null; fi
 
 run: flash.bin
 	timeout --foreground 15 ${QEMU} -nographic -machine esp32 \
@@ -309,6 +315,9 @@ mem.o: $S/dev/mem.c
 	${COMPILE_C}
 
 swap.o: $S/dev/swap.c
+	${COMPILE_C}
+
+md.o: $S/dev/md.c
 	${COMPILE_C}
 
 clock.o: $S/arch/esp32/esp32/clock.c

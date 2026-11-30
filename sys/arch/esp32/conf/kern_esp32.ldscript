@@ -7,6 +7,7 @@ MEMORY {
     KDRAM   (rw!x) : ORIGIN = 0x3FFB0000, LENGTH = 56K	/* kernel rodata/data/bss */
     U0AREA  (rw!x) : ORIGIN = 0x3FFBE000, LENGTH = 4K	/* u0: USIZE */
     UAREA   (rw!x) : ORIGIN = 0x3FFBF000, LENGTH = 4K	/* u: USIZE, kernel stack */
+    SWAP    (rw!x) : ORIGIN = 0x3FFC0000, LENGTH = 128K	/* md0b */
     USERRAM (rw!x) : ORIGIN = 0x3FFE8000, LENGTH = 96K	/* user window, D view */
 }
 
@@ -28,6 +29,14 @@ __user_data_end     = ORIGIN(USERRAM) + LENGTH(USERRAM);
  */
 __user_text_start	= 0x400C0000 - (__user_data_end - 0x3FFE0000);
 __user_text_end		= 0x400C0000 - (__user_data_start - 0x3FFE0000);
+
+FS_FLASH = 0x100000;
+FS_SIZE  = 1M;
+
+__fs_start   = 0x3F400000;
+__fs_end     = __fs_start + FS_SIZE;
+__swap_start = ORIGIN(SWAP);
+__swap_end   = ORIGIN(SWAP) + LENGTH(SWAP);
 
 ENTRY(_start)
 
@@ -64,3 +73,6 @@ ASSERT(__user_text_start == 0x400A0000 && __user_text_end == 0x400B8000,
     "user window I view must be 0x400A0000-0x400B7FFF")
 ASSERT(LENGTH(USERRAM) == 96K, "USERRAM must match MAXMEM in machparam.h")
 ASSERT(ORIGIN(USERRAM) == 0x3FFE8000, "USER_DATA_START must match it in machparam.h")
+ASSERT((FS_FLASH & 0xFFFF) == 0, "FS_FLASH must be 64K aligned")
+ASSERT((FS_SIZE  & 0xFFFF) == 0 && FS_SIZE <= 4M, "FS_SIZE")
+ASSERT(FS_FLASH + FS_SIZE <= 16M, "root image must fit in the 16M flash")

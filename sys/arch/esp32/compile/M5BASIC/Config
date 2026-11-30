@@ -9,5 +9,6 @@ device          uart1
 options         "UART_BAUD=115200"
 options         "CONS_MAJOR=UART_MAJOR"
 options         "CONS_MINOR=0"
-config          unix    root on md0a     # no md yet: panics at root mount (first milestone)
+device          md0                      # root in flash (md0a), swap in RAM (md0b)
+config          unix    root on md0a
                         swap on md0b

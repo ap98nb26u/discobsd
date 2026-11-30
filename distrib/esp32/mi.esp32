@@ -1,0 +1,22 @@
+#
+# Root filesystem for the M5Stack Basic kernel (md0a: a read-only image
+# in flash at FS_FLASH, see kern_esp32.ldscript).  Bare for now: enough
+# to mount the root.
+#
+#   tools/bin/fsutil --new --size=1024 --manifest=distrib/esp32/mi.esp32 \
+#       distrib/esp32/rootfs.img
+#
+default
+owner 0
+group 0
+dirmode 0775
+filemode 0664
+
+dir /dev
+dir /etc
+dir /sbin
+dir /tmp
+
+cdev /dev/console
+major 0
+minor 0
