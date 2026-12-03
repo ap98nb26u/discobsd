@@ -29,6 +29,16 @@ static inline void splx(int s)  { asm volatile("wsr %0, ps; rsync" :: "a"(s) : "
 #define splsoftclock()	spl0() /* callouts run with interrupts on, as on pic32 */
 #define splnet()	spl0() /* no network interrupts yet; as on pic32 */
 
+static inline void
+intenable_set(unsigned mask)
+{
+	unsigned v;
+
+	__asm__ volatile("rsr %0, intenable" : "=a"(v));
+	v |= mask;
+	__asm__ volatile("wsr %0, intenable; rsync" :: "a"(v));
+}
+
 #endif	/* KERNEL */
 
 #endif	/* !_MACHINE_INTR_H_ */

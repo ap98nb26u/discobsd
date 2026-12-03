@@ -40,16 +40,6 @@ wsr_ccompare0(unsigned v)
 	__asm__ volatile("wsr %0, ccompare0; esync" :: "a"(v));
 }
 
-static inline void
-intenable_set(unsigned mask)
-{
-	unsigned v;
-
-	__asm__ volatile("rsr %0, intenable" : "=a"(v));
-	v |= mask;
-	__asm__ volatile("wsr %0, intenable; rsync" :: "a"(v));
-}
-
 /*
  * Start the tick.  Called once from main(); interrupts are still
  * masked here, they come on later with spl0().

@@ -20,6 +20,15 @@
 #define UART_TXCOUNT() ((UART_STATUS >> 16) & 0xFF)
 #define UART_RXCOUNT() (UART_STATUS & 0xFF)
 
+#define UART_INTR_SOURCE	34	/* ETS_UART0_INTR_SOURCE */
+#define DPORT_PRO_UART_INTR_MAP	(*(volatile uint32_t *)0x3FF0018C) /* 0x3FF00104 + 4*34 */
+#define CPU_INT_UART		13
+
+#define UART_INT_RXFIFO_FULL	(1 << 0)
+#define UART_INT_RXFIFO_OVF	(1 << 4)
+#define UART_INT_RXFIFO_TOUT	(1 << 8)
+#define UART_CONF1_RX_TOUT_EN	(1u << 31)
+
 #ifdef KERNEL
 
 void            uartinit(int unit);

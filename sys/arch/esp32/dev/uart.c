@@ -145,12 +145,6 @@ uartioctl(dev_t dev, u_int cmd, caddr_t addr, int flag)
     return (error);
 }
 
-void
-uartintr(dev_t dev)
-{
-    /* Stage 2: receive and transmit interrupts. */
-}
-
 /*
  * Start (restart) transmission on the given line.
  */
@@ -219,6 +213,18 @@ uartprobe(struct conf_device *config)
 
     /* Initialize the device. */
     uartttys[unit].t_addr = (caddr_t)UART0;
+
+    /* Interrupt when a byte is in the FIFO, or after a short idle time. */
+    UART_CONF1 = (UART_CONF1 & ~0x7F & ~(0x7F << 24))
+               | 1			/* rxfifo_full_thrhd = 1 */
+               | (2 << 24)		/* rx_tout_thrhd */
+               | UART_CONF1_RX_TOUT_EN;
+    UART_INT_CLR = 0xFFFFFFFF;
+    UART_INT_ENA = UART_INT_RXFIFO_FULL | UART_INT_RXFIFO_TOUT
+        | UART_INT_RXFIFO_OVF;
+    DPORT_PRO_UART_INTR_MAP = CPU_INT_UART;
+    intenable_set(1 << CPU_INT_UART);
+
     if (! is_console)
         uartinit(unit);
 
@@ -228,3 +234,20 @@ uartprobe(struct conf_device *config)
 struct driver uartdriver = {
     "uart", uartprobe,
 };
+
+void
+uartintr(dev_t dev)
+{
+    struct tty *tp = &uartttys[minor(dev)];
+    int c;
+
+    /* Drain first: RXFIFO_FULL stays raised while the FIFO is at the
+     * threshold, so clearing it before would only bring it back. */
+    while (UART_RXCOUNT() > 0) {
+        c = UART_AHB_FIFO & 0xFF;	/* AHB address, as uartgetc (errata) */
+        if (tp->t_state & TS_ISOPEN)
+            ttyinput(c, tp);
+    }
+    UART_INT_CLR = UART_INT_RXFIFO_FULL | UART_INT_RXFIFO_TOUT
+        | UART_INT_RXFIFO_OVF;
+}

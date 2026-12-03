@@ -5,8 +5,10 @@
 #include <sys/systm.h>
 #include <sys/user.h>
 #include <sys/proc.h>
+#include <sys/tty.h>
 
 #include <machine/frame.h>
+#include <esp32/dev/uart.h>
 
 #define EXCCAUSE_SYSCALL	1
 #define EXCCAUSE_LEVEL1		4	/* level-1 interrupt */
@@ -42,7 +44,9 @@ trap(struct trapframe *f)
 		pending &= enabled;
 		if (pending & (1 << CPU_INT_TIMER0))
 			clock_intr(f);
-		pending &= ~(1 << CPU_INT_TIMER0);
+		if (pending & (1 << CPU_INT_UART))
+			uartintr(makedev(UART_MAJOR, 0));
+		pending &= ~((1 << CPU_INT_TIMER0) | (1 << CPU_INT_UART));
 		if (pending) {
 			/* A level interrupt nobody clears would loop forever. */
 			printf("trap: stray interrupt %08x, masked\n", pending);
