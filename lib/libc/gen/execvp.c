@@ -7,13 +7,36 @@
 #include <unistd.h>
 #include <errno.h>
 #include <paths.h>
+#include <stdarg.h>
 
 static	char shell[] =	"/bin/sh";
 
+/*
+ * Copy the arguments into an array with va_arg: the ABI may pass
+ * variable arguments in registers (as on Xtensa), so the address of
+ * the first one is not an argument vector.
+ */
 int
-execlp(const char *name, const char *argv, ...)
+execlp(const char *name, const char *arg, ...)
 {
-	return execvp (name, (char * const*) &argv);
+	va_list ap;
+	int n, i;
+
+	va_start(ap, arg);
+	for (n = 1; va_arg(ap, char *) != NULL; n++)
+		continue;
+	va_end(ap);
+
+	char *argv[n + 1];
+
+	va_start(ap, arg);
+	argv[0] = (char *)arg;
+	for (i = 1; i < n; i++)
+		argv[i] = va_arg(ap, char *);
+	argv[n] = NULL;
+	va_end(ap);
+
+	return execvp(name, argv);
 }
 
 static char *
