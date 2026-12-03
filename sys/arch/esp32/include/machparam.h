@@ -104,6 +104,16 @@ extern char __kernel_data_start[], __kernel_data_end[];
 #define USER_DATA_END           0x40000000
 #define USER_DATA_SIZE          (USER_DATA_END - USER_DATA_START)
 
+/*
+ * The instruction view of the user window: the same RAM in reverse
+ * word order.  The text runs from here (see elf32-esp32.ld).
+ */
+#define USER_TEXT_START   0x400A0000   /* I view of USER_DATA_END */
+#define USER_TEXT_END     0x400B8000   /* I view of USER_DATA_START */
+
+/* An I view address as the D view sees it (word order reversed). */
+#define USER_I2D(i)  (0x3FFE0000 + (0x400BFFFC - ((i) & ~3)) + ((i) & 3))
+
 #define stacktop(siz)           (USER_DATA_END)
 #define stackbas(siz)           (USER_DATA_END-(siz))
 
@@ -137,6 +147,8 @@ extern char __kernel_data_start[], __kernel_data_end[];
 #ifdef KERNEL
 #include <machine/intr.h>
 #include <machine/frame.h>	/* PS_UM for USERMODE() */
+
+void user_text_reverse(char *d, unsigned len);
 
 /*
  * Macros to decode processor status word.

@@ -568,8 +568,8 @@ void _exc_return(struct trapframe *) __attribute__((noreturn));
  * the data view of SRAM1 then reads in order through the instruction
  * view.  len is a multiple of 4.
  */
-static void
-user_text_reverse(caddr_t d, size_t len)
+void
+user_text_reverse(char *d, unsigned len)
 {
 	u_int *lo = (u_int *)d, *hi = (u_int *)(d + len) - 1, w;
 
@@ -587,14 +587,14 @@ user_text_reverse(caddr_t d, size_t len)
 void
 init_usermode(void)
 {
-	extern const char icode[], icodetext_end[], __user_text_end[];
+	extern const char icode[], icodetext_end[];
 	struct trapframe tf;
 	size_t t = icodetext_end - icode;
 
 	user_text_reverse((caddr_t)__user_data_start, t);
 
 	bzero(&tf, sizeof(tf));
-	tf.tf_pc = (u_int)__user_text_end - t;	/* icode, instruction view */
+	tf.tf_pc = USER_TEXT_END - t;	/* icode, instruction view */
 	tf.tf_sp = USER_DATA_END - 16;
 	tf.tf_ps = PS_UM | PS_WOE | PS_EXCM;
 	tf.tf_cause = 1;	/* as a syscall: reset WINDOWSTART */
