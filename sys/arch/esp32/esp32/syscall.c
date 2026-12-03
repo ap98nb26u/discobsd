@@ -25,6 +25,14 @@
 
 extern void window_spill(void);
 
+/*
+ * System call ABI: the number in a2, the arguments in a6, a3, a4, a5,
+ * a8, a9.  On return a2 holds the result (and a3 the second one, for
+ * pipe) and a5 is 0, or on error a2 is -1 and a5 the errno (a5, not a lower
+ * register: a successful execve leaves argc, argv and envp in a2-a4), so that
+ * any value can be a result (ptrace, getpriority), as with pic32's t0
+ * and stm32's carry flag.  Number 0 only spills the register windows.
+ */
 void
 syscall(struct trapframe *f)
 {
@@ -91,6 +99,7 @@ syscall(struct trapframe *f)
 	switch (u.u_error) {
 	case 0:
 		f->tf_a[2] = u.u_rval;
+		f->tf_a[5] = 0;		/* no error */
 		break;
 	case ERESTART:			/* run the syscall insn again. */
 		f->tf_pc = opc;
@@ -99,7 +108,8 @@ syscall(struct trapframe *f)
 	case EJUSTRETURN:
 		break;			/* sigreturn and others rebuilt the frame. do nothing. */
 	default:
-		f->tf_a[2] = -u.u_error;
+		f->tf_a[2] = -1;
+		f->tf_a[5] = u.u_error;	/* errno, as t0 on pic32 */
 		break;
 	}
 out:

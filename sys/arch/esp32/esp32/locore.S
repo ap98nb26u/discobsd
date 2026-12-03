@@ -275,7 +275,7 @@ icode:
 	l32r	a3, 3b			/*       argv) */
 	movi	a2, 11			/* SYS_execv */
 	syscall
-	mov	a6, a2			/* exit(-errno) if it failed */
+	mov	a6, a5			/* exit(errno) if it failed */
 	movi	a2, 1			/* SYS_exit */
 	syscall
 4:	j	4b
