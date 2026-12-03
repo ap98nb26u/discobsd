@@ -169,16 +169,40 @@ _WindowUnderflow12:
 
 /* Level 2..6, NMI: not used yet; spin so a debugger can see where. */
 	.org	0x180
+	movi	a0, 0x600
+	slli	a0, a0, 20	/* 0x60000000: UART0 FIFO */
+	movi	a1, '2'		/* Level 2 */
+	s32i	a1, a0, 0
 	j	.
 	.org	0x1c0
+	movi	a0, 0x600
+	slli	a0, a0, 20	/* 0x60000000: UART0 FIFO */
+	movi	a1, '3'		/* Level 3 */
+	s32i	a1, a0, 0
 	j	.
 	.org	0x200
+	movi	a0, 0x600
+	slli	a0, a0, 20	/* 0x60000000: UART0 FIFO */
+	movi	a1, '4'		/* Level 4 */
+	s32i	a1, a0, 0
 	j	.
 	.org	0x240
+	movi	a0, 0x600
+	slli	a0, a0, 20	/* 0x60000000: UART0 FIFO */
+	movi	a1, '5'		/* Level 5 */
+	s32i	a1, a0, 0
 	j	.
 	.org	0x280
+	movi	a0, 0x600
+	slli	a0, a0, 20	/* 0x60000000: UART0 FIFO */
+	movi	a1, '6'		/* Level 6 */
+	s32i	a1, a0, 0
 	j	.
 	.org	0x2c0
+	movi	a0, 0x600
+	slli	a0, a0, 20	/* 0x60000000: UART0 FIFO */
+	movi	a1, 'N'		/* NMI */
+	s32i	a1, a0, 0
 	j	.
 
 	.org	0x300
@@ -193,6 +217,10 @@ _UserExceptionVector:
 
 	.org	0x3c0
 _DoubleExceptionVector:
+	movi	a0, 0x600
+	slli	a0, a0, 20	/* 0x60000000: UART0 FIFO */
+	movi	a1, 'D'		/* Double Exception */
+	s32i	a1, a0, 0
 	j	.
 
 	.org	0x400
@@ -207,9 +235,7 @@ _kernel_exc:
 	rsr	a0, EXCCAUSE
 	bnei	a0, 5, 1f
 	call0	_alloca_exc	/* does not come back here */
-1:	mov	a0, a1
-	addi	a1, a1, -TF_FRAMESZ
-	s32i	a0, a1, TF_A(1)	/* interrupted kernel sp */
+1:	addi	a0, a1, -(16 + TF_FRAMESZ) /* a0 = frame; a1 untouched */
 	j	_exc_save
 
 /* From user: switch to the empty kernel stack at the top of u. */
@@ -219,95 +245,108 @@ _user_exc:
 	bnei	a0, 5, 1f
 	call0	_alloca_exc
 1:	movi	a0, _kstack_top - TF_FRAMESZ /* a literal; use only a0 */
-	s32i	a1, a0, TF_A(1)
-	mov	a1, a0
 
-_exc_save:	/* common: a1 = frame, a2..a15 untouched */
+/*
+ * a0 = frame, a1..a15 as interrupted.  This window's a1 stays the
+ * interrupted sp: the overflow handlers store its callers' registers
+ * relative to it.  The kernel stack starts in _exc_call.
+ */
+_exc_save:
+	s32i	a1, a0, TF_A(1)
+	s32i	a2, a0, TF_A(2)
+	s32i	a3, a0, TF_A(3)
+	s32i	a4, a0, TF_A(4)
+	s32i	a5, a0, TF_A(5)
+	s32i	a6, a0, TF_A(6)
+	s32i	a7, a0, TF_A(7)
+	s32i	a8, a0, TF_A(8)
+	s32i	a9, a0, TF_A(9)
+	s32i	a10, a0, TF_A(10)
+	s32i	a11, a0, TF_A(11)
+	s32i	a12, a0, TF_A(12)
+	s32i	a13, a0, TF_A(13)
+	s32i	a14, a0, TF_A(14)
+	s32i	a15, a0, TF_A(15)
+	mov	a2, a0		/* a2 = frame from here on */
 	rsr	a0, EXCSAVE1
-	s32i	a0, a1, TF_A(0)
+	s32i	a0, a2, TF_A(0)
 	rsr	a0, EPC1
-	s32i	a0, a1, TF_PC
+	s32i	a0, a2, TF_PC
 	rsr	a0, PS
-	s32i	a0, a1, TF_PS
-	s32i	a2, a1, TF_A(2)
-	s32i	a3, a1, TF_A(3)
-	s32i	a4, a1, TF_A(4)
-	s32i	a5, a1, TF_A(5)
-	s32i	a6, a1, TF_A(6)
-	s32i	a7, a1, TF_A(7)
-	s32i	a8, a1, TF_A(8)
-	s32i	a9, a1, TF_A(9)
-	s32i	a10, a1, TF_A(10)
-	s32i	a11, a1, TF_A(11)
-	s32i	a12, a1, TF_A(12)
-	s32i	a13, a1, TF_A(13)
-	s32i	a14, a1, TF_A(14)
-	s32i	a15, a1, TF_A(15)
+	s32i	a0, a2, TF_PS
 	rsr	a0, SAR
-	s32i	a0, a1, TF_SAR
+	s32i	a0, a2, TF_SAR
 	rsr	a0, LBEG
-	s32i	a0, a1, TF_LBEG
+	s32i	a0, a2, TF_LBEG
 	rsr	a0, LEND
-	s32i	a0, a1, TF_LEND
+	s32i	a0, a2, TF_LEND
 	rsr	a0, LCOUNT
-	s32i	a0, a1, TF_LCOUNT
+	s32i	a0, a2, TF_LCOUNT
 	rsr	a0, EXCCAUSE
-	s32i	a0, a1, TF_CAUSE
+	s32i	a0, a2, TF_CAUSE
 	rsr	a0, EXCVADDR
-	s32i	a0, a1, TF_VADDR
+	s32i	a0, a2, TF_VADDR
 
 	/* C may run now: EXCM off, window exceptions on, level 1 masked. */
 	movi	a0, PS_INTLEVEL(1) | PS_WOE
 	wsr	a0, PS
 	rsync
-	mov	a6, a1			/* arg0 of the call4 callee = a2 */
-	call4	trap
+	mov	a6, a2
+	call4	_exc_call		/* our a2 (the frame) survives */
 
-_exc_restore:	/* a1 = frame */
+_exc_restore:	/* a2 = frame */
 	/*
 	 * syscall() spilled the user windows, so only this one is live.
 	 * Make WINDOWSTART say so (also clears stale bits after exec).
 	 */
-	l32i	a0, a1, TF_CAUSE
-	bnei	a0, 1, 1f		/* if not syscall, do not touch (interrupts or so) */
+	l32i	a0, a2, TF_CAUSE
+	bnei	a0, 1, 1f		/* not a syscall: leave the live window. */
 	rsr	a0, WINDOWBASE
-	movi	a2, 1
-	ssl	a0			/* set up a left shift by WINDOWBASE */
-	sll	a2, a2			/* a2 <- 1 << WINDOWBASE */
-	wsr	a2, WINDOWSTART
+	movi	a3, 1
+	ssl	a0
+	sll	a3, a3			/* a3 <- 1 << WINDOWBASE */
+	wsr	a3, WINDOWSTART
 	rsync
 1:
 	/* Back with EXCM set so nothing can interrupt the restore. */
-	l32i	a0, a1, TF_PS
+	l32i	a0, a2, TF_PS
 	wsr	a0, PS
 	rsync
-	l32i	a0, a1, TF_PC
+	l32i	a0, a2, TF_PC
 	wsr	a0, EPC1
-	l32i	a0, a1, TF_SAR
+	l32i	a0, a2, TF_SAR
 	wsr	a0, SAR
-	l32i	a0, a1, TF_LBEG
+	l32i	a0, a2, TF_LBEG
 	wsr	a0, LBEG
-	l32i	a0, a1, TF_LEND
+	l32i	a0, a2, TF_LEND
 	wsr	a0, LEND
-	l32i	a0, a1, TF_LCOUNT
+	l32i	a0, a2, TF_LCOUNT
 	wsr	a0, LCOUNT
-	l32i	a2, a1, TF_A(2)
-	l32i	a3, a1, TF_A(3)
-	l32i	a4, a1, TF_A(4)
-	l32i	a5, a1, TF_A(5)
-	l32i	a6, a1, TF_A(6)
-	l32i	a7, a1, TF_A(7)
-	l32i	a8, a1, TF_A(8)
-	l32i	a9, a1, TF_A(9)
-	l32i	a10, a1, TF_A(10)
-	l32i	a11, a1, TF_A(11)
-	l32i	a12, a1, TF_A(12)
-	l32i	a13, a1, TF_A(13)
-	l32i	a14, a1, TF_A(14)
-	l32i	a15, a1, TF_A(15)
-	l32i	a0, a1, TF_A(0)
-	l32i	a1, a1, TF_A(1)
+	l32i	a1, a2, TF_A(1)
+	l32i	a3, a2, TF_A(3)
+	l32i	a4, a2, TF_A(4)
+	l32i	a5, a2, TF_A(5)
+	l32i	a6, a2, TF_A(6)
+	l32i	a7, a2, TF_A(7)
+	l32i	a8, a2, TF_A(8)
+	l32i	a9, a2, TF_A(9)
+	l32i	a10, a2, TF_A(10)
+	l32i	a11, a2, TF_A(11)
+	l32i	a12, a2, TF_A(12)
+	l32i	a13, a2, TF_A(13)
+	l32i	a14, a2, TF_A(14)
+	l32i	a15, a2, TF_A(15)
+	l32i	a0, a2, TF_A(0)
+	l32i	a2, a2, TF_A(2)		/* the base, last */
 	rfe
+
+	.align	4
+_exc_call:	/* a2 = frame */
+	entry	a1, 16
+	mov	a1, a2		/* the kernel stack grows below the frame */
+	mov	a6, a2
+	call4	trap
+	retw
 
 /*
  * void _exc_return(struct trapframe *f): leave the kernel through the
@@ -319,7 +358,6 @@ _exc_restore:	/* a1 = frame */
 	.align	4
 _exc_return:
 	entry	a1, 16
-	mov	a1, a2
 	j	_exc_restore
 
 /*
