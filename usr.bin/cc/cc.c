@@ -189,6 +189,9 @@ char *cppadd[] = { "-D__LCC__", "-D__unix__", "-D__BSD__",
 #ifdef __arm__
 #   define	CPPMDADD { "-D__arm__", NULL, }
 #endif
+#ifdef __XTENSA__
+#   define	CPPMDADD { "-D__XTENSA__", NULL, }
+#endif
 
 #ifdef DYNLINKER
 char *dynlinker[] = DYNLINKER;

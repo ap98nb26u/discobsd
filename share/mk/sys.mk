@@ -56,6 +56,12 @@ GCCPREFIX!=if [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
 		else \
 			echo "/does/not/exist" ; \
 		fi \
+	elif [ x"${MACHINE_ARCH}" = x"xtensa" ] ; then \
+		if [ x"${_HOST_OSNAME}" = x"Linux" ] ; then \
+			echo "/opt/xtensa-esp-elf/bin/xtensa-${MACHINE}-elf" ; \
+		else \
+			echo "/does/not/exist" ; \
+		fi \
 	else \
 		echo "/does/not/exist" ; \
 	fi
@@ -64,6 +70,8 @@ CC!=	if [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
 		echo "${GCCPREFIX}-gcc -mcpu=cortex-m4 -mabi=aapcs -mlittle-endian -mthumb -mfloat-abi=soft -nostdinc -I${TOPSRC}/include ${INCLUDES}" ; \
 	elif [ x"${MACHINE_ARCH}" = x"mips" ] ; then \
 		echo "${GCCPREFIX}-gcc -mips32r2 -EL -msoft-float -nostdinc -I${TOPSRC}/include ${INCLUDES}" ; \
+	elif [ x"${MACHINE_ARCH}" = x"xtensa" ] ; then \
+		echo "${GCCPREFIX}-gcc -std=gnu17 -mabi=windowed -mtext-section-literals -nostdinc -I${TOPSRC}/include ${INCLUDES}" ; \
 	else \
 		echo "/does/not/exist" ; \
 	fi
@@ -73,11 +81,13 @@ COPTS!=if [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
 		echo "-Os -fcommon" ; \
 	elif [ x"${MACHINE_ARCH}" = x"mips" ] ; then \
 		echo "-Os -fcommon -mips16" ; \
+	elif [ x"${MACHINE_ARCH}" = x"xtensa" ] ; then \
+		echo "-Os -fcommon" ; \
 	else \
 		echo "" ; \
 	fi
 
-LDWARN!=if [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
+LDWARN!=if [ x"${MACHINE_ARCH}" = x"arm" -o x"${MACHINE_ARCH}" = x"xtensa" ] ; then \
 		if [ x"${_HOST_OSNAME}" = x"FreeBSD" ] ; then \
 			echo "" ; \
 		else \
@@ -114,6 +124,8 @@ OBJDUMP!=if [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
 		echo "${GCCPREFIX}-objdump -marm -M force-thumb" ; \
 	elif [ x"${MACHINE_ARCH}" = x"mips" ] ; then \
 		echo "${GCCPREFIX}-objdump -mmips:isa32r2" ; \
+	elif [ x"${MACHINE_ARCH}" = x"xtensa" ] ; then \
+		echo "${GCCPREFIX}-objdump -mxtensa" ; \
 	else \
 		echo "/does/not/exist" ; \
 	fi
@@ -153,7 +165,8 @@ AOUT_STRIP=	${TOOLBINDIR}/strip
 
 # Per-port settings: a port whose CPU or userland needs differ from the
 # generic ${MACHINE_ARCH} defaults above (gba: an ARM7TDMI, not a
-# Cortex-M) overrides them in sys/arch/${MACHINE}/conf/sys.mk.inc.
+# Cortex-M; esp32: its own user-window link script) overrides them in
+# sys/arch/${MACHINE}/conf/sys.mk.inc.
 -include ${TOPSRC}/sys/arch/${MACHINE}/conf/sys.mk.inc
 
 # Pull in the per-object header dependencies emitted by -MD -MP (above)

@@ -394,6 +394,16 @@ usage:                  fprintf(stderr,
 	ph = (Elf32_Phdr *) save_read(infile, ex.e_phoff,
 	    ex.e_phnum * sizeof(Elf32_Phdr), "ph");
 
+	/*
+	 * Lay the image out by load (physical) address: on Xtensa (ESP32)
+	 * the text runs from another view of the same RAM (VMA), but is
+	 * loaded just below the data (LMA).
+	 */
+	if (ex.e_machine == 94 /* EM_XTENSA */) {
+		for (i = 0; i < ex.e_phnum; i++)
+			ph[i].p_vaddr = ph[i].p_paddr;
+	}
+
 	/* Read the section headers... */
 	sh = (Elf32_Shdr *) save_read(infile, ex.e_shoff,
 	    ex.e_shnum * sizeof(Elf32_Shdr), "sh");
