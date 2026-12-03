@@ -18,13 +18,16 @@
 #define _MACHINE_SETJMP_H_
 
 /*
- * Total 12 words for Arm architecture:
- * Two for signal mask:
+ * Total 19 words:
  *	env[0]:		savesigs
  *	env[1]:		signal mask
- * Ten for registers:
- *	env[2-4]:	a0, a1, ps
+ * then newlib's windowed Xtensa jmp_buf (lib/libc/xtensa/gen/_setjmp.S):
+ *	env[2-5]:	the caller's a0-a3
+ *	env[6-13]:	the caller's a4-a11, as many as its window holds
+ *	env[14-17]:	the save area below the caller's sp, in case an
+ *			alloca overwrites it before the longjmp
+ *	env[18]:	the return address, with its window size bits
  */
-#define _JBLEN 4
+#define _JBLEN 19
 
 #endif /* !_MACHINE_SETJMP_H_ */
