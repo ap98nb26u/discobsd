@@ -84,6 +84,16 @@ sched()
              */
             int s;
 
+            /*
+             * init discards SIGKILL, so it would never die and free
+             * the core: every swapped-out process, which would have
+             * to come in to exit and free its swap, waits for ever.
+             * newproc() keeps room to swap the parent out after a
+             * fork, so this should not happen; if it does, stop.
+             */
+            if (in_core->p_pid == 1)
+                panic ("out of swap: init cannot be swapped out");
+
             s = splhigh();
             /*
              * The victim is still fully resident (swapout failed before
