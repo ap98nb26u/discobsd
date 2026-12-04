@@ -25,10 +25,38 @@
 #include "gdb_interface.h"
 #include "mips_jit.h"
 
-void bad_memory_access (cpu_mips_t * cpu, m_va_t vaddr)
+/*
+ * Is the processor running user code (not in an exception, error or
+ * kernel mode)?
+ */
+static int in_user_mode (cpu_mips_t * cpu)
+{
+    m_reg_t status = cpu->cp0.reg[MIPS_CP0_STATUS];
+
+    return (status & MIPS_CP0_STATUS_UM) &&
+        ! (status & (MIPS_CP0_STATUS_EXL | MIPS_CP0_STATUS_ERL));
+}
+
+/*
+ * A load or store went to an address with no memory or device behind
+ * it.  In user mode that is the program's fault: raise a data bus error
+ * exception, as the hardware would, and let the kernel deal with the
+ * process.  In kernel mode it is a kernel (or simulator) bug: dump the
+ * state and stop.  Returns 1 if an exception was raised, so the caller
+ * must abandon the access.
+ */
+int bad_memory_access (cpu_mips_t * cpu, m_va_t vaddr)
 {
     mips_insn_t insn;
 
+    if (in_user_mode (cpu)) {
+        if (cpu->vm->debug_level > 0)
+            printf ("*** %08x: bad memory reference at %08x in user mode, bus error\n",
+                cpu->pc, vaddr);
+        mips_trigger_exception (cpu, MIPS_CP0_CAUSE_BUS_DATA,
+            cpu->is_in_bdslot);
+        return 1;
+    }
     printf ("*** %08x: bad memory reference\n", vaddr);
     if (mips_fetch_instruction (cpu, cpu->pc, &insn) == 0) {
         printf ("*** %08x: %08x ", cpu->pc, insn);
@@ -45,6 +73,7 @@ void bad_memory_access (cpu_mips_t * cpu, m_va_t vaddr)
         bad_memory_access_gdb (cpu->vm);
     else
         assert (0);
+    return 0;
 }
 
 /*
@@ -286,7 +315,8 @@ u_int fastcall mips_mts32_lb (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
 
     if (likely (has_set_value == FALSE))
@@ -310,7 +340,8 @@ u_int fastcall mips_mts32_lbu (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (likely (has_set_value == FALSE))
         data = *(m_uint8_t *) haddr;
@@ -333,7 +364,8 @@ u_int fastcall mips_mts32_lh (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (likely (has_set_value == FALSE))
         data = vmtoh16 (*(m_uint16_t *) haddr);
@@ -356,7 +388,8 @@ u_int fastcall mips_mts32_lhu (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (likely (has_set_value == FALSE))
         data = vmtoh16 (*(m_uint16_t *) haddr);
@@ -378,7 +411,8 @@ u_int fastcall mips_mts32_lw (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
 
     if (likely (has_set_value == FALSE)) {
@@ -412,7 +446,8 @@ u_int fastcall mips_mts32_lwu (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (likely (has_set_value == FALSE))
         data = vmtoh32 (*(m_uint32_t *) haddr);
@@ -435,7 +470,8 @@ u_int fastcall mips_mts32_ld (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (likely (has_set_value == FALSE))
         data = vmtoh64 (*(m_uint64_t *) haddr);
@@ -459,7 +495,8 @@ u_int fastcall mips_mts32_sb (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (likely (has_set_value == FALSE)) {
 #ifdef _USE_JIT_
@@ -487,7 +524,8 @@ u_int fastcall mips_mts32_sh (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (likely (has_set_value == FALSE)) {
 #ifdef _USE_JIT_
@@ -516,7 +554,8 @@ u_int fastcall mips_mts32_sw (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (likely (has_set_value == FALSE)) {
 #ifdef _USE_JIT_
@@ -551,7 +590,8 @@ u_int fastcall mips_mts32_sd (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (likely (has_set_value == FALSE))
         *(m_uint64_t *) haddr = htovm64 (data);
@@ -581,7 +621,8 @@ u_int fastcall mips_mts32_lwl (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (has_set_value == FALSE) {
         data = vmtoh32 (*(m_reg_t *) haddr);
@@ -649,7 +690,8 @@ u_int fastcall mips_mts32_lwr (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
 
     if (has_set_value == FALSE) {
@@ -722,7 +764,8 @@ u_int fastcall mips_mts32_ldl (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
 
     if (likely (haddr != NULL))
@@ -756,7 +799,8 @@ u_int fastcall mips_mts32_ldr (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
 
     if (likely (haddr != NULL))
@@ -788,7 +832,8 @@ u_int fastcall mips_mts32_swl (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
 
     if (has_set_value == FALSE) {
@@ -859,7 +904,8 @@ u_int fastcall mips_mts32_swr (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (has_set_value == FALSE) {
         switch (vaddr & 0x3) {
@@ -930,7 +976,8 @@ u_int fastcall mips_mts32_sdl (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (unlikely (exc))
         return (exc);
@@ -948,7 +995,8 @@ u_int fastcall mips_mts32_sdl (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
         mips_mts32_access (cpu, naddr, MIPS_MEMOP_SDL, 8, MTS_WRITE, &data,
         &exc, &has_set_value, 0);
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (likely (haddr != NULL))
         *(m_reg_t *) (m_uint64_t *) haddr = (m_reg_t) (htovm64 (data));
@@ -973,7 +1021,8 @@ u_int fastcall mips_mts32_sdr (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (unlikely (exc))
         return (exc);
@@ -991,7 +1040,8 @@ u_int fastcall mips_mts32_sdr (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
         mips_mts32_access (cpu, naddr, MIPS_MEMOP_SDR, 8, MTS_WRITE, &data,
         &exc, &has_set_value, 0);
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (likely (haddr != NULL))
         *(m_reg_t *) (m_uint64_t *) haddr = (m_reg_t) (htovm64 (data));
@@ -1012,7 +1062,8 @@ u_int fastcall mips_mts32_ll (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
     if (exc)
         return exc;
     if ((haddr == NULL) && (has_set_value == FALSE)) {
-        bad_memory_access (cpu, vaddr);
+        if (bad_memory_access (cpu, vaddr))
+            return 1;
     }
     if (likely (haddr != NULL))
         data = vmtoh32 (*(m_uint32_t *) haddr);
@@ -1041,7 +1092,8 @@ u_int fastcall mips_mts32_sc (cpu_mips_t * cpu, m_va_t vaddr, u_int reg)
 
     if (cpu->ll_bit) {
         if ((haddr == NULL) && (has_set_value == FALSE)) {
-            bad_memory_access (cpu, vaddr);
+            if (bad_memory_access (cpu, vaddr))
+                return 1;
         }
         if (likely (haddr != NULL))
             *(m_uint32_t *) haddr = htovm32 (data);

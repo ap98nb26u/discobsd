@@ -81,17 +81,23 @@ static int forced_inline mips_exec_memop2 (cpu_mips_t * cpu, int memop,
 extern void mips_access_special (cpu_mips_t * cpu, m_va_t vaddr, m_uint32_t mask,
     u_int op_code, u_int op_type, u_int op_size, m_reg_t * data, u_int * exc);
 
-/* Fetch an instruction */
+/*
+ * Fetch an instruction.
+ * Returns 0 on success, 1 if there is no memory at pc, or 2 if the
+ * fetch failed and raised an exception, so execution goes on at the
+ * exception vector.
+ */
 static int mips_fetch_instruction_inner (cpu_mips_t * cpu,
     m_va_t pc, mips_insn_t * insn, u_int size)
 {
     m_va_t exec_page;
     m_uint32_t offset;
+    m_reg_t status;
 
     if (unlikely (pc & (size - 1))) {
         u_int exc = 0;
         mips_access_special(cpu, pc, MTS_ACC_AE, MIPS_MEMOP_LOOKUP, MTS_READ, size, NULL, &exc);
-        return (1);
+        return (2);
     }
 
     exec_page = pc & ~(m_va_t) MIPS_MIN_PAGE_IMASK;
@@ -101,6 +107,21 @@ static int mips_fetch_instruction_inner (cpu_mips_t * cpu,
 
     if (cpu->njm_exec_ptr == NULL) {
         //exception when fetching instruction
+        status = cpu->cp0.reg[MIPS_CP0_STATUS];
+        if ((status & MIPS_CP0_STATUS_UM) &&
+            ! (status & (MIPS_CP0_STATUS_EXL | MIPS_CP0_STATUS_ERL))) {
+            /*
+             * User code ran off into no memory: raise an instruction
+             * bus error, as the hardware would, so the kernel can deal
+             * with the process.
+             */
+            if (cpu->vm->debug_level > 0)
+                printf ("*** %08x: instruction fetch from no memory in user mode, bus error\n",
+                    pc);
+            mips_trigger_exception (cpu, MIPS_CP0_CAUSE_BUS_INSTR,
+                cpu->is_in_bdslot);
+            return (2);
+        }
         return (1);
     }
     cpu->njm_exec_page = exec_page;
@@ -254,6 +275,10 @@ start_cpu:
             dumpregs (cpu);
         }
 
+        if (unlikely (res == 2)) {
+            /* the fetch raised an exception: go on at its vector */
+            continue;
+        }
         if (unlikely (res == 1)) {
             /*exception when fetching instruction */
             printf ("%08x: exception when fetching instruction\n", cpu->pc);
@@ -341,7 +366,7 @@ static forced_inline int mips_exec_bdslot (cpu_mips_t * cpu)
 
     /* Fetch the instruction in delay slot */
     res = mips_fetch_instruction (cpu, cpu->pc + insn_len, &insn);
-    if (res == 1) {
+    if (res != 0) {
         /*exception when fetching instruction */
         cpu->is_in_bdslot = 0;
         return (1);
