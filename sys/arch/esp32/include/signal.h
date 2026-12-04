@@ -27,27 +27,13 @@
 struct	sigcontext {
 	int	sc_onstack;	/* sigstack state to restore */
 	long	sc_mask;	/* signal mask to restore */
-	u_int	sc_r0;
-	u_int	sc_r1;
-	u_int	sc_r2;
-	u_int	sc_r3;
-	u_int	sc_ip;
-	u_int	sc_lr;
 	u_int	sc_pc;
-	u_int	sc_psr;
-	u_int	sc_r4;
-	u_int	sc_r5;
-	u_int	sc_r6;
-	u_int	sc_r7;
-	u_int	sc_r8;
-	u_int	sc_r9;
-	u_int	sc_r10;
-	u_int	sc_r11;
+	u_int	sc_ps;
+	u_int	sc_a[16];	/* a0..a15 of the interrupted window */
+	u_int	sc_sar;
+	u_int	sc_lbeg;
+	u_int	sc_lend;
+	u_int	sc_lcount;
 };
-
-#define	sc_r12	sc_ip		/* Intra-Procedure-Call Scratch Register */
-#define	sc_sp	sc_ip		/* Stack Pointer (as passed by IP) */
-#define	sc_r14	sc_lr		/* Link Register */
-#define	sc_r15	sc_pc		/* Program Counter */
 
 #endif /* !_MACHINE_SIGNAL_H_ */

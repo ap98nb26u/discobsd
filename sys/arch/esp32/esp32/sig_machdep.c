@@ -22,16 +22,14 @@
  * Stack is set up to allow trampoline code stored at u.u_sigtramp (as
  * specified by the user process) to call the user's real signal catch
  * routine, followed by sys sigreturn to the sigreturn routine below
- * (see lib/libc/arm/sys/sigaction.S).  After sigreturn resets the signal
- * mask, the stack, and the frame pointer, it returns to the user specified
- * pc and regs.
+ * (see lib/libc/xtensa/sys/sigaction.S).  After sigreturn resets the
+ * signal mask, the stack, and the frame pointer, it returns to the
+ * user specified pc and regs.
  */
 void
 sendsig(sig_t p, int sig, long mask)
 {
-#if 0
 	struct sigframe {
-		int	sf_space[4];
 		struct	sigcontext sf_sc;
 	};
 
@@ -51,17 +49,17 @@ sendsig(sig_t p, int sig, long mask)
 		    u.u_sigstk.ss_size);
 		u.u_sigstk.ss_flags |= SA_ONSTACK;
 	} else
-		sfp = (struct sigframe *)regs->tf_sp;
+		/* skip the caller's a0..a3 the spill stored below sp */
+		sfp = (struct sigframe *)(regs->tf_a[1] - 16);
 
 	/*
-	 * Start the handler on an 8-byte aligned stack, as AAPCS requires
-	 * at a call (gcc's va_arg(double) relies on it). The user sp is
-	 * usually 4 mod 8 here: the libc syscall stub has pushed lr.
-	 * sigreturn() restores the original sp from sc_sp.
+	 * Start the handler on a 16-byte aligned stack (windowed ABI).
 	 */
-	sfp = (struct sigframe *)((u_int)(sfp - 1) & ~7);
+	sfp = (struct sigframe *)((u_int)(sfp - 1) & ~15);
 	if (!(u.u_sigstk.ss_flags & SA_ONSTACK)) {
-		if ((caddr_t)sfp < (caddr_t)u.u_procp->p_daddr + u.u_dsize) {
+		/* syscall() checks sp-16 when sigtramp calls sigreturn */
+		u_int low = (u_int)sfp - 16;
+		if (low < u.u_procp->p_daddr + u.u_dsize) {
 			/*
 			 * Process has trashed its stack; give it an illegal
 			 * instruction violation to halt it in its tracks.
@@ -69,9 +67,9 @@ sendsig(sig_t p, int sig, long mask)
 			fatalsig(SIGILL);
 			return;
 		}
-		if (u.u_procp->p_ssize < (size_t)__user_data_end - (u_int)sfp) {
-			u.u_procp->p_ssize = (size_t)__user_data_end - (u_int)sfp;
-			u.u_procp->p_saddr = (u_int)sfp;
+		if (u.u_procp->p_ssize < USER_DATA_END - low) {
+			u.u_procp->p_ssize = (size_t)USER_DATA_END - low;
+			u.u_procp->p_saddr = low;
 			u.u_ssize = u.u_procp->p_ssize;
 		}
 	}
@@ -80,33 +78,40 @@ sendsig(sig_t p, int sig, long mask)
 	 * Build the signal context to be used by sigreturn.
 	 */
 	sfp->sf_sc.sc_onstack = oonstack;
-	sfp->sf_sc.sc_mask = mask;
-	sfp->sf_sc.sc_r0  = regs->tf_r0;
-	sfp->sf_sc.sc_r1  = regs->tf_r1;
-	sfp->sf_sc.sc_r2  = regs->tf_r2;
-	sfp->sf_sc.sc_r3  = regs->tf_r3;
-	sfp->sf_sc.sc_sp  = regs->tf_sp;
-	sfp->sf_sc.sc_lr  = regs->tf_lr;
-	sfp->sf_sc.sc_pc  = regs->tf_pc;
-	sfp->sf_sc.sc_psr = regs->tf_psr;
-	sfp->sf_sc.sc_r4  = regs->tf_r4;
-	sfp->sf_sc.sc_r5  = regs->tf_r5;
-	sfp->sf_sc.sc_r6  = regs->tf_r6;
-	sfp->sf_sc.sc_r7  = regs->tf_r7;
-	sfp->sf_sc.sc_r8  = regs->tf_r8;
-	sfp->sf_sc.sc_r9  = regs->tf_r9;
-	sfp->sf_sc.sc_r10 = regs->tf_r10;
-	sfp->sf_sc.sc_r11 = regs->tf_r11;
+	sfp->sf_sc.sc_mask    = mask;
+	sfp->sf_sc.sc_pc      = regs->tf_pc;
+	sfp->sf_sc.sc_ps      = regs->tf_ps;
+	sfp->sf_sc.sc_a[0]    = regs->tf_a[0];
+	sfp->sf_sc.sc_a[1]    = regs->tf_a[1];
+	sfp->sf_sc.sc_a[2]    = regs->tf_a[2];
+	sfp->sf_sc.sc_a[3]    = regs->tf_a[3];
+	sfp->sf_sc.sc_a[4]    = regs->tf_a[4];
+	sfp->sf_sc.sc_a[5]    = regs->tf_a[5];
+	sfp->sf_sc.sc_a[6]    = regs->tf_a[6];
+	sfp->sf_sc.sc_a[7]    = regs->tf_a[7];
+	sfp->sf_sc.sc_a[8]    = regs->tf_a[8];
+	sfp->sf_sc.sc_a[9]    = regs->tf_a[9];
+	sfp->sf_sc.sc_a[10]   = regs->tf_a[10];
+	sfp->sf_sc.sc_a[11]   = regs->tf_a[11];
+	sfp->sf_sc.sc_a[12]   = regs->tf_a[12];
+	sfp->sf_sc.sc_a[13]   = regs->tf_a[13];
+	sfp->sf_sc.sc_a[14]   = regs->tf_a[14];
+	sfp->sf_sc.sc_a[15]   = regs->tf_a[15];
+	sfp->sf_sc.sc_sar     = regs->tf_sar;
+	sfp->sf_sc.sc_lbeg    = regs->tf_lbeg;
+	sfp->sf_sc.sc_lend    = regs->tf_lend;
+	sfp->sf_sc.sc_lcount  = regs->tf_lcount;
 
 	/* Call signal handler. */
-	regs->tf_r0 = sig;			/* $a1 - signal number */
-	regs->tf_r1 = u.u_code;			/* $a2 - code */
-	regs->tf_r2 = (int)&sfp->sf_sc;		/* $a3 - addr of sigcontext */
-	regs->tf_lr = (int)u.u_sigtramp;	/* $lr - sigtramp */
-	regs->tf_sp = (int)sfp;			/* $sp - stack */
-	regs->tf_pc = (int)p;			/* $pc - handler */
-#endif
-	panic("sendsig: not yet");
+	regs->tf_a[0] = 0;
+	regs->tf_a[1] = (u_int)sfp;
+	regs->tf_a[2] = sig;
+	regs->tf_a[3] = u.u_code;
+	regs->tf_a[4] = (u_int)&sfp->sf_sc;
+	regs->tf_a[5] = (u_int)p;
+	regs->tf_pc = u.u_sigtramp;
+	regs->tf_ps = PS_UM | PS_WOE | PS_EXCM;
+	regs->tf_lcount = 0;
 }
 
 /*
@@ -114,21 +119,20 @@ sendsig(sig_t p, int sig, long mask)
  * has been taken.  Reset signal mask and
  * stack state from context left by sendsig (above).
  * Return to previous pc and ps as specified by
- * context left by sendsig. Only the condition
- * flags of sc_psr reach the CPU (the syscall
- * return does msr cpsr_f), so a forged ps cannot
- * change the mode or interrupt masks.
+ * context left by sendsig.  The sc_ps field which
+ * is modifiable by the user is ignored and replaced
+ * with a fixed "user PS" value.
  */
 void
 sigreturn(void)
 {
-#if 0
 	struct trapframe *regs = u.u_frame;
 	struct sigcontext *scp =
-	    (struct sigcontext *)(regs->tf_sp + 16);
+	    (struct sigcontext *)u.u_arg[0];	/* a6 */
+	int i;
 
 	if (baduaddr((caddr_t)scp) ||
-	    baduaddr((caddr_t)scp + sizeof(*scp))) {
+	    baduaddr((caddr_t)scp + sizeof(*scp) - 1)) {
 		u.u_error = EFAULT;
 		return;
 	}
@@ -140,22 +144,13 @@ sigreturn(void)
 	u.u_procp->p_sigmask = scp->sc_mask & ~sigcantmask;
 
 	/* Return from signal handler. */
-	regs->tf_r0  = scp->sc_r0;
-	regs->tf_r1  = scp->sc_r1;
-	regs->tf_r2  = scp->sc_r2;
-	regs->tf_r3  = scp->sc_r3;
-	regs->tf_sp  = scp->sc_sp;
-	regs->tf_lr  = scp->sc_lr;
-	regs->tf_pc  = scp->sc_pc;
-	regs->tf_psr = scp->sc_psr;
-	regs->tf_r4  = scp->sc_r4;
-	regs->tf_r5  = scp->sc_r5;
-	regs->tf_r6  = scp->sc_r6;
-	regs->tf_r7  = scp->sc_r7;
-	regs->tf_r8  = scp->sc_r8;
-	regs->tf_r9  = scp->sc_r9;
-	regs->tf_r10 = scp->sc_r10;
-	regs->tf_r11 = scp->sc_r11;
-#endif
-	panic("sigreturn: not yet");
+	for (i = 0; i < 16; i++)
+		regs->tf_a[i] = scp->sc_a[i];
+	regs->tf_pc     = scp->sc_pc;
+	regs->tf_sar    = scp->sc_sar;
+	regs->tf_lbeg   = scp->sc_lbeg;
+	regs->tf_lend   = scp->sc_lend;
+	regs->tf_lcount = scp->sc_lcount;
+
+	regs->tf_ps = PS_UM | PS_WOE | PS_EXCM;
 }
