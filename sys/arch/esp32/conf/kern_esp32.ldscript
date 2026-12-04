@@ -4,10 +4,10 @@
 
 MEMORY {
     IRAM    (rx)   : ORIGIN = 0x40080000, LENGTH = 128K	/* vectors + kernel text */
-    KDRAM   (rw!x) : ORIGIN = 0x3FFB0000, LENGTH = 56K	/* kernel rodata/data/bss */
-    U0AREA  (rw!x) : ORIGIN = 0x3FFBE000, LENGTH = 4K	/* u0: USIZE */
-    UAREA   (rw!x) : ORIGIN = 0x3FFBF000, LENGTH = 4K	/* u: USIZE, kernel stack */
-    SWAP    (rw!x) : ORIGIN = 0x3FFC0000, LENGTH = 128K	/* md0b */
+    KDRAM   (rw!x) : ORIGIN = 0x3FFB0000, LENGTH = 36K	/* kernel rodata/data/bss */
+    U0AREA  (rw!x) : ORIGIN = 0x3FFB9000, LENGTH = 4K	/* u0: USIZE */
+    UAREA   (rw!x) : ORIGIN = 0x3FFBA000, LENGTH = 4K	/* u: USIZE, kernel stack */
+    SWAP    (rw!x) : ORIGIN = 0x3FFBB000, LENGTH = 148K	/* md0b */
     USERRAM (rw!x) : ORIGIN = 0x3FFE8000, LENGTH = 96K	/* user window, D view */
 }
 
