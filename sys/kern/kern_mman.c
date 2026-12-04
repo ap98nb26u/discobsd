@@ -36,10 +36,11 @@ brk()
      * swap" into an ordinary ENOMEM the process sees from sbrk()/malloc()
      * (e.g. a native compiler on a large source can fail gracefully),
      * long before any swap-out is attempted. Sizes are converted to
-     * DEV_BSIZE swap blocks to compare against nswap; this mirrors the
-     * three-part allocation swapout()/malloc3() performs.
+     * DEV_BSIZE swap blocks to compare against the blocks the swap map
+     * holds (nswap - swapstart); this mirrors the three-part allocation
+     * swapout()/malloc3() performs.
      */
-    if (btod (newsize) + btod (u.u_ssize) + btod (USIZE) > nswap) {
+    if (btod (newsize) + btod (u.u_ssize) + btod (USIZE) > nswap - swapstart) {
         u.u_error = ENOMEM;
         return;
     }
