@@ -17,6 +17,40 @@
 int     mpid;           /* generic for unique process id's */
 
 /*
+ * Is there room left in swap to swap the parent out?
+ *
+ * Without an MMU every process runs at the same addresses, so only one
+ * is ever in core: the new child waits in swap, and it can run only
+ * once the parent has been swapped out to make room.  If the child took
+ * the last of the swap, nothing can be swapped out, and nothing else
+ * ever comes in: when the parent is init, which cannot be killed, the
+ * system is stuck.  So keep room for the parent, as the space a
+ * swapout() of it would take: just the u area after a vfork(), which
+ * hands the parent's memory to the child.  Called right after the
+ * child's swapout(), with nothing in between that could sleep; it only
+ * says that the parent fits now, not that the swap will still be free
+ * when the parent is swapped out.
+ */
+static int
+parent_swappable (parent, isvfork)
+    register struct proc *parent;
+    int isvfork;
+{
+    size_t a[3];
+    size_t dsize = isvfork ? 0 : parent->p_dsize;
+    size_t ssize = isvfork ? 0 : parent->p_ssize;
+
+    if (malloc3 (swapmap, btod (dsize), btod (ssize), btod (USIZE), a) == NULL)
+        return 0;
+    if (dsize)
+        mfree (swapmap, btod (dsize), a[0]);
+    if (ssize)
+        mfree (swapmap, btod (ssize), a[1]);
+    mfree (swapmap, btod (USIZE), a[2]);
+    return 1;
+}
+
+/*
  * Create a new process -- the internal version of system call fork.
  * It returns 1 in the new process, 0 in the old.
  */
@@ -28,6 +62,7 @@ newproc (isvfork)
     register int n;
     static int pidchecked = 0;
     struct file *fp;
+    int noswap;
 
     /*
      * First, just locate a slot for a process
@@ -160,7 +195,20 @@ again:
     parent->p_stat = SIDL;
     child->p_addr = parent->p_addr;
     child->p_stat = SRUN;
-    if (swapout (child, X_DONTFREE, X_OLDSIZE, X_OLDSIZE) != 0) {
+    noswap = (swapout (child, X_DONTFREE, X_OLDSIZE, X_OLDSIZE) != 0);
+    if (! noswap && ! parent_swappable (parent, isvfork)) {
+        /*
+         * The child fits in swap, but after it the parent would not:
+         * give the child's swap back and fail as if it had not fit.
+         */
+        if (child->p_dsize)
+            mfree (swapmap, btod (child->p_dsize), child->p_daddr);
+        if (child->p_ssize)
+            mfree (swapmap, btod (child->p_ssize), child->p_saddr);
+        mfree (swapmap, btod (USIZE), child->p_addr);
+        noswap = 1;
+    }
+    if (noswap) {
         /*
          * No room in swap for the child image. Rather than let
          * swapout() panic("out of swap space") and take the system
