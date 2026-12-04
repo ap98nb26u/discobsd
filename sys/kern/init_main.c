@@ -122,7 +122,7 @@ main(void)
 	nswap = (*bdevsw[major(swapdev)].d_psize)(swapdev);
 	if (nswap <= 0)
 		panic("swap size");	/* don't want to panic, but what ? */
-	mfree(swapmap, nswap, swapstart);
+	mfree(swapmap, nswap - swapstart, swapstart);
 
 	printf("phys mem  = %u kbytes\n", physmem / 1024);
 	printf("user mem  = %u kbytes\n", MAXMEM / 1024);
