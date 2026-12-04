@@ -231,6 +231,8 @@ void exec_alloc_freeall(struct exec_params *epp)
  */
 int exec_estab(struct exec_params *epp)
 {
+    unsigned swap_blocks;
+
     DEBUG("\texec_estab(): start\n");
 
     DEBUG("\texec_estab(): text  = %#x..%#x, len = %d\n", epp->text.vaddr,
@@ -265,6 +267,18 @@ int exec_estab(struct exec_params *epp)
      */
     if (epp->text.len + epp->data.len + epp->bss.len + epp->heap.len + epp->stack.len > MAXMEM) {
         DEBUG("\texec_estab(): error: memory overflow\n");
+        return ENOMEM;
+    }
+
+    /*
+     * Refuse an image that swap could not hold, as brk() refuses such
+     * growth: the swapper must be able to write the whole process
+     * (data + bss, stack and u.) out, or it could never be swapped out.
+     */
+    swap_blocks = btod(epp->data.len + epp->bss.len) +
+        btod(epp->stack.len) + btod(USIZE);
+    if (swap_blocks > nswap - swapstart) {
+        DEBUG("\texec_estab(): error: larger than swap\n");
         return ENOMEM;
     }
 
