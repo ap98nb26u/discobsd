@@ -25,12 +25,24 @@ cdev /dev/console
 major 0
 minor 0
 
+cdev /dev/null
+major 1
+minor 2
+mode 0666
+
+cdev /dev/zero
+major 1
+minor 3
+mode 0666
+
 #
 # Files: /bin
 #
 default
 filemode 0775
 
+file /bin/ls
+file /bin/sleep
 file /bin/sh
 
 #
