@@ -84,6 +84,12 @@ md_machdep_end(void)
 #endif
 }
 
+void
+md_machdep_read(caddr_t dst, caddr_t src, u_int len)
+{
+	bcopy(src, dst, len);
+}
+
 /*
  * In IWRAM: run from ROM, the copy loop's own instruction fetches would
  * share the cartridge bus with the PSRAM stores it makes.

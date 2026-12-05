@@ -43,6 +43,7 @@ extern char __swap_start[], __swap_end[];
 #ifndef MD_MACHDEP
 #define md_machdep_begin()              /* nothing */
 #define md_machdep_end()                /* nothing */
+#define md_machdep_read(dst, src, len) bcopy((src), (dst), (len))
 #define md_machdep_write(dst, src, len) bcopy((src), (dst), (len))
 #define md_machdep_rootrw()             1
 #define md_machdep_swap(startp, endp)   /* keep the linker's */
@@ -139,7 +140,7 @@ mdstrategy(struct buf *bp)
     s = splbio();
     md_machdep_begin();
     if (bp->b_flags & B_READ)
-        bcopy(addr, bp->b_addr, bp->b_bcount);
+        md_machdep_read(bp->b_addr, addr, bp->b_bcount);
     else
         md_machdep_write(addr, bp->b_addr, bp->b_bcount);
     md_machdep_end();
