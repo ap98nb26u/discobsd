@@ -1,0 +1,145 @@
+M5Stack Basic hardware notes: SD card, LCD and the shared SPI bus
+=================================================================
+
+Scope: facts gathered for the planned SD card (and later LCD) drivers
+of the M5BASIC kernel.  Nothing here is implemented yet; this file is
+a map of the hardware, not a spec.  Board: M5Stack Basic V2.7
+(ESP32-D0WDQ6-V3, CH9102F USB serial, ILI9342C IPS LCD).
+
+
+1. SOURCES AND THEIR LIMITS
+---------------------------
+
+- Pin map: the table on the Basic V2.7 product page
+  (https://docs.m5stack.com/en/core/basic_v2.7).
+- Schematic: the only one linked, even from the V2.7 page, is
+  M5-Core-Schematic_20171206.pdf, REV A13 (2017, the CP2104 board).
+  Its pins agree with the V2.7 table, but it is not a V2.7 drawing:
+  the resistor values below may differ on a V2.7 board.
+- Register values: Espressif's ESP32 headers (soc/spi_reg.h,
+  dport_reg.h, io_mux_reg.h, hal/spi_ll.h).  These are Apache-2.0;
+  only the hardware facts are used here, no code.
+- Bus sharing rules: ESP-IDF "Sharing the SPI Bus Among SD Cards and
+  Other SPI Devices".
+
+
+2. PINS
+-------
+
+SD card (MicroSD socket wired for SPI mode), schematic page 4:
+
+    signal    GPIO   on the board
+    CS        G4     12K pull-up to 3V3 (R17)
+    DI/MOSI   G23    12K pull-up (R18)
+    CLK       G18    22 ohm series (R22), 12K pull-up (R20)
+    DO/MISO   G19    12K pull-up (R21)
+
+    All four lines have TVS diodes.  The socket's card-detect switch
+    is not connected: there is no card detect.  DAT1/DAT2 are not
+    connected either (unused in SPI mode).  The board's pull-ups are
+    the ones SPI-mode SD needs; no internal pull-ups are required.
+    M5Stack states "up to 16 GB" (SD/SDHC).
+
+LCD (ILI9342C):
+
+    signal    GPIO   notes
+    CS        G14    no external pull-up drawn; G14 is also JTAG MTMS
+    DC (R/S)  G27
+    RST       G33
+    MOSI      G23    shared with the SD card
+    SCK       G18    shared with the SD card
+    MISO      -      not wired: the LCD cannot be read back
+    BL        G32    gate of an N-FET (AO3402) with a 100K pull-down:
+                     off after reset, G32 high turns it on (PWM-able)
+
+    The M5-Bus connector also carries G23, G19 and G18 (EXT_SCK through
+    22 ohm), so modules on the bus add load to these lines.
+
+G18, G19 and G23 are the native VSPI pins (IO_MUX function 1), so
+they need no GPIO-matrix routing.  G4 and G14 are not VSPI CS pins;
+both chip selects are driven as plain GPIOs.  The native VSPI CS0
+pin (G5) stays a GPIO.
+
+
+3. VSPI (SPI3) REGISTERS
+------------------------
+
+Base addresses:
+
+    SPI3 (VSPI)                  0x3FF65000
+    SPI2 (HSPI)                  0x3FF64000
+    DPORT_PERIP_CLK_EN_REG       0x3FF000C0   bit 16 = SPI3 clock
+    DPORT_PERIP_RST_EN_REG       0x3FF000C4   bit 16 = SPI3 reset
+    IO_MUX                       0x3FF49000
+
+SPI3 registers (offset from 0x3FF65000):
+
+    0x00  CMD        bit 18 USR: set to start; hardware clears it
+    0x08  CTRL       bit 26 WR_BIT_ORDER, bit 25 RD_BIT_ORDER
+                     (0 = MSB first)
+    0x14  CTRL2      MISO/MOSI/CS delays; 0 for a plain master
+    0x18  CLOCK      bit 31 CLK_EQU_SYSCLK, [30:18] CLKDIV_PRE,
+                     [17:12] CLKCNT_N, [11:6] CLKCNT_H, [5:0] CLKCNT_L
+    0x1C  USER       bit 28 USR_MISO, bit 27 USR_MOSI,
+                     bit 7 CK_OUT_EDGE, bit 6 CK_I_EDGE,
+                     bit 5 CS_SETUP, bit 4 CS_HOLD, bit 0 DOUTDIN
+                     (full duplex)
+    0x28  MOSI_DLEN  [23:0] bits - 1
+    0x2C  MISO_DLEN  [23:0] bits - 1
+    0x34  PIN        bit 29 CK_IDLE_EDGE, bits 0-2 CS0..CS2_DIS
+    0x38  SLAVE      bit 31 SYNC_RESET, bit 30 SLAVE_MODE (0 = master),
+                     bit 4 TRANS_DONE
+    0x80-0xBC  W0..W15   data buffer: 64 bytes per transfer without DMA
+
+Mode 0 master, polled: CK_IDLE_EDGE = 0, CK_OUT_EDGE = 0, DOUTDIN = 1,
+USR_MOSI = USR_MISO = 1, CTRL2 = 0, SLAVE_MODE = 0.  Start with
+CMD.USR = 1 and wait until it reads 0 again (or TRANS_DONE).
+
+Clock: f = APB / (CLKDIV_PRE + 1) / (CLKCNT_N + 1), with CLKCNT_L = N
+and CLKCNT_H = (N + 1) / 2 - 1; CLK_EQU_SYSCLK = 1 gives f = APB.
+The kernel leaves the CPU on the 40 MHz crystal, as the ROM set it,
+so APB is 40 MHz: a divided clock tops out at 20 MHz, and 40 MHz is
+only reachable with CLK_EQU_SYSCLK.
+
+IO_MUX pin registers (offset from 0x3FF49000):
+
+    G18 0x70   G19 0x74   G23 0x8C   G4 0x48
+    G14 0x30   G27 0x2C   G33 0x20   G32 0x1C
+
+    MCU_SEL bits 14:12 (1 = VSPICLK / VSPIQ / VSPID on G18 / G19 / G23,
+    2 = GPIO), FUN_PD bit 7, FUN_PU bit 8, FUN_IE bit 9 (needed on the
+    MISO pin), FUN_DRV bits 11:10.
+
+GPIO-matrix signal numbers, should a pin ever need routing:
+VSPICLK 63, VSPIQ 64, VSPID 65, VSPICS0 68.
+
+
+4. SHARING THE BUS BETWEEN THE SD CARD AND THE LCD
+--------------------------------------------------
+
+- Start-up order.  A card powers up in SD mode, where it may take LCD
+  traffic for SD commands and answer on the bus even when its CS is
+  high.  So: drive G14 (LCD CS) and G4 high first, give the card at
+  least 74 clocks with CS high, then CMD0 with CS low to put it into
+  SPI mode, and only then reset and program the LCD.  The card stays
+  in SPI mode until power is removed.
+- One controller, two devices.  Both use mode 0, but the clock
+  differs, so the CLOCK register is rewritten whenever the bus
+  changes hands: the SD card at 250-400 kHz during initialization and
+  up to 20 MHz after it (25 MHz is the SPI-mode limit); the LCD at
+  20 MHz, or 40 MHz with CLK_EQU_SYSCLK (beyond the ILI9342C's rated
+  write cycle, but common practice on this board).
+- Locking.  Once the LCD is a console, kernel printf and tty output
+  may want the bus from interrupt level while an SD transfer is in
+  progress.  An SD write may also stay busy for hundreds of
+  milliseconds, too long to keep interrupts off (lost clock ticks,
+  UART overruns).  A "bus busy" flag held by the SD driver, with LCD
+  output buffered and drawn when the bus is free, keeps interrupts off
+  only for each CS-low transfer.
+- The LCD has no MISO, so anything the console needs to read back
+  (cursor, saved screen) has to come from a copy in RAM.
+- A full 320x240x16 bit redraw is 150 KB, about 60 ms at 20 MHz:
+  redraw only what changed.
+- The V2.7 panel is IPS: it needs the display inversion command
+  (INVON, 0x21) or the colours come out inverted.
+- Using the LCD takes G14 away from JTAG.
