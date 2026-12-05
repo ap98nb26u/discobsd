@@ -3,7 +3,8 @@
  */
 
 MEMORY {
-    IRAM    (rx)   : ORIGIN = 0x40080000, LENGTH = 128K	/* vectors + kernel text */
+    IRAM    (rx)   : ORIGIN = 0x40080000, LENGTH = 80K	/* vectors + kernel text */
+    ISWAP   (rw)   : ORIGIN = 0x40094000, LENGTH = 48K	/* md0b, 2nd part: word access only*/
     KDRAM   (rw!x) : ORIGIN = 0x3FFB0000, LENGTH = 36K	/* kernel rodata/data/bss */
     U0AREA  (rw!x) : ORIGIN = 0x3FFB9000, LENGTH = 4K	/* u0: USIZE */
     UAREA   (rw!x) : ORIGIN = 0x3FFBA000, LENGTH = 4K	/* u: USIZE, kernel stack */
@@ -33,10 +34,12 @@ __user_text_end		= 0x400C0000 - (__user_data_start - 0x3FFE0000);
 FS_FLASH = 0x100000;
 FS_SIZE  = 1M;
 
-__fs_start   = 0x3F400000;
-__fs_end     = __fs_start + FS_SIZE;
-__swap_start = ORIGIN(SWAP);
-__swap_end   = ORIGIN(SWAP) + LENGTH(SWAP);
+__fs_start    = 0x3F400000;
+__fs_end      = __fs_start + FS_SIZE;
+__swap_start  = ORIGIN(SWAP);
+__swap_end    = ORIGIN(SWAP) + LENGTH(SWAP);
+__iswap_start = ORIGIN(ISWAP);
+__iswap_end   = ORIGIN(ISWAP) + LENGTH(ISWAP);
 
 ENTRY(_start)
 

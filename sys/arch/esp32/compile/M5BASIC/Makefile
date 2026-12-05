@@ -2,6 +2,7 @@ PARAM = -DM5STACK_BASIC
 PARAM += -DLX6
 PARAM += -DUART1_ENABLED
 PARAM += -DMD_ENABLED
+PARAM += -DMD_MACHDEP
 PARAM += -DCONS_MINOR=0
 PARAM += -DCONS_MAJOR=UART_MAJOR
 PARAM += -DUART_BAUD=115200
@@ -62,7 +63,7 @@ OBJS = exec_aout.o exec_conf.o exec_elf.o exec_script.o exec_subr.o \
 	ufs_namei.o ufs_subr.o ufs_syscalls.o ufs_syscalls2.o \
 	vfs_vnops.o vm_sched.o vm_swap.o vm_swp.o cons.o mem.o swap.o \
 	md.o clock.o conf.o machdep.o mpu.o sig_machdep.o syscall.o \
-	sysctl.o trap.o uart.o 
+	sysctl.o trap.o uart.o md_esp32.o 
 
 CFILES = $S/kern/exec_aout.c $S/kern/exec_conf.c $S/kern/exec_elf.c \
 	$S/kern/exec_script.c $S/kern/exec_subr.c $S/kern/init_main.c \
@@ -86,7 +87,7 @@ CFILES = $S/kern/exec_aout.c $S/kern/exec_conf.c $S/kern/exec_elf.c \
 	$S/arch/esp32/esp32/mpu.c $S/arch/esp32/esp32/sig_machdep.c \
 	$S/arch/esp32/esp32/syscall.c $S/arch/esp32/esp32/sysctl.c \
 	$S/arch/esp32/esp32/trap.c $S/arch/esp32/dev/uart.c \
-	swapunix.c 
+	$S/arch/esp32/dev/md_esp32.c swapunix.c 
 
 # load lines for config "xxx" will be emitted as:
 # xxx: ${SYSTEM_DEP} swapxxx.o
@@ -345,6 +346,9 @@ trap.o: $S/arch/esp32/esp32/trap.c
 	${COMPILE_C}
 
 uart.o: $S/arch/esp32/dev/uart.c
+	${COMPILE_C}
+
+md_esp32.o: $S/arch/esp32/dev/md_esp32.c
 	${COMPILE_C}
 
 

@@ -76,3 +76,4 @@ arch/esp32/esp32/trap.c			standard
 # ESP32 drivers.
 #
 arch/esp32/dev/uart.c			optional uart
+arch/esp32/dev/md_esp32.c		optional md

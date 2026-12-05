@@ -10,5 +10,6 @@ options         "UART_BAUD=115200"
 options         "CONS_MAJOR=UART_MAJOR"
 options         "CONS_MINOR=0"
 device          md0                      # root in flash (md0a), swap in RAM (md0b)
+options         "MD_MACHDEP"
 config          unix    root on md0a
                         swap on md0b
