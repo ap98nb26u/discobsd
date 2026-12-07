@@ -25,3 +25,45 @@
 
 #define DPORT_PRO_CACHE_CTRL1	(*(volatile uint32_t *)0x3FF00044)
 #define PRO_CACHE_MASK_DROM0	(1<<4)
+
+struct spireg {                 /* VSPI = SPI3, 0x3FF65000 */
+    volatile u_int cmd;         /* 0x00 bit18 USR */
+    volatile u_int addr;        /* 0x04 */
+    volatile u_int ctrl;        /* 0x08 bit26/25 bit order (0 = MSB first) */
+    volatile u_int ctrl1;       /* 0x0C */
+    volatile u_int rd_status;   /* 0x10 */
+    volatile u_int ctrl2;       /* 0x14 delays */
+    volatile u_int clock;       /* 0x18 */
+    volatile u_int user;        /* 0x1C */
+    volatile u_int user1;       /* 0x20 */
+    volatile u_int user2;       /* 0x24 */
+    volatile u_int mosi_dlen;   /* 0x28 bits - 1 */
+    volatile u_int miso_dlen;   /* 0x2C bits - 1 */
+    volatile u_int slv_wr_status;/* 0x30 */
+    volatile u_int pin;         /* 0x34 */
+    volatile u_int slave;       /* 0x38 */
+    volatile u_int pad[17];     /* 0x3C..0x7F */
+    volatile u_int w[16];       /* 0x80 64-byte buffer */
+};
+#define VSPI    ((struct spireg *)0x3FF65000)
+
+#define VSPI_USR                (1u << 18)
+#define VSPI_USER_MISO          (1u << 28)
+#define VSPI_USER_MOSI          (1u << 27)
+#define VSPI_USER_DOUTDIN       (1u << 0)
+#define VSPI_PIN_CS_DIS         0x7     /* CS0..CS2 no hardware CS */
+#define VSPI_CLK_EQU_SYSCLK     (1u << 31)
+
+#define DPORT_PERIP_CLK_EN      (*(volatile u_int *)0x3FF000C0)
+#define DPORT_PERIP_RST_EN      (*(volatile u_int *)0x3FF000C4)
+#define DPORT_SPI3              (1u << 16)
+
+#define IO_MUX(off)             (*(volatile u_int *)(0x3FF49000 + (off)))
+#define IO_MUX_MCU_SEL(f)       ((f) << 12) /* 1 = VSPI on G18/19/23, 2 = GPIO */
+#define IO_MUX_FUN_IE           (1u << 9)
+
+#define GPIO_OUT_W1TS           (*(volatile u_int *)0x3FF44008)
+#define GPIO_OUT_W1TC           (*(volatile u_int *)0x3FF4400C)
+#define GPIO_ENABLE_W1TS        (*(volatile u_int *)0x3FF44024)
+#define GPIO_FUNC0_OUT_SEL(n)   (*(volatile u_int *)(0x3FF44530 + 4 * (n)))
+#define GPIO_OUT_SEL_GPIO       0x100 /* plain GPIO output */

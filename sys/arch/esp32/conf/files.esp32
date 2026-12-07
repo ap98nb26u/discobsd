@@ -77,3 +77,6 @@ arch/esp32/esp32/trap.c			standard
 #
 arch/esp32/dev/uart.c			optional uart
 arch/esp32/dev/md_esp32.c		optional md
+arch/esp32/dev/spi.c			optional spi
+arch/esp32/dev/spi_bus.c		optional spi
+arch/esp32/dev/sd.c			optional sd

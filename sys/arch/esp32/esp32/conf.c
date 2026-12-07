@@ -26,6 +26,9 @@
 #endif
 #include <esp32/dev/uart.h>
 
+#ifdef SD_ENABLED
+#include <esp32/dev/sd.h>
+#endif
 #ifdef PTY_ENABLED
 #include <sys/pty.h>
 #endif

@@ -42,3 +42,8 @@ options         "UART_BAUD=115200"          # default speed
 options         "CONS_MAJOR=UART_MAJOR"     # console is the uart tty
 options         "CONS_MINOR=0"              # uart1 is /dev/tty0
 options		"MD_MACHDEP"
+
+controller	spi3
+device		sd	at spi3		    # SD
+options		"SPI_SD_ENABLED"
+options		"NSD=1"
