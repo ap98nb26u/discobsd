@@ -54,7 +54,7 @@
  * System parameter formulae.
  */
 #ifndef NBUF
-#define NBUF            3                      /* number of i/o buffers */
+#define NBUF            8                      /* number of i/o buffers */
 #endif
 #ifndef MAXUSERS
 #define MAXUSERS        1                       /* number of user logins */
