@@ -500,82 +500,65 @@ static int card_write(int unit, unsigned offset, char *data, unsigned bcount)
     unsigned reply, i;
     struct spiio *io = &sddrives[unit].spiio;
     struct disk *du = &sddrives[unit];
+    unsigned int addr, step, n;
 
-    /* Send pre-erase count. */
-    spi_select(io);
-    card_cmd(unit, CMD_APP, 0);
-    reply = card_cmd(unit, CMD_SET_WBECNT, (bcount + SECTSIZE - 1) / SECTSIZE);
-    if (reply != 0)
-    {
-        /* Command rejected. */
-        card_release(io);
-        printf("sd%d: card_write: bad SET_WBECNT reply = %02x, count = %u\n",
-            unit, reply, (bcount + SECTSIZE - 1) / SECTSIZE);
-        return 0;
-    }
-
-    /* Send write-multiple command. */
-    if (du->card_type != TYPE_SDHC)
-        offset <<= 9;
-    reply = card_cmd(unit, CMD_WRITE_MULTIPLE, offset<<1);
-    if (reply != 0)
-    {
-        /* Command rejected. */
-        card_release(io);
-        printf("sd%d: card_write: bad WRITE_MULTIPLE reply = %02x\n", unit, reply);
-        return 0;
-    }
-    card_release(io);
-again:
-    /* Select, wait while busy. */
-    spi_select(io);
-    card_wait_ready(unit, TIMO_WAIT_WDATA, &sd_timo_wait_wdata);
-
-    /* Send data. */
-    spi_transfer(io, WRITE_MULTIPLE_TOKEN);
-    if (bcount >= SECTSIZE)
-    {
-        spi_bulk_write_32_be(io, SECTSIZE, data);
-        data += SECTSIZE;
+    /* 1 KB block -> sector number (SDHC) or byte address (SD) */
+    if (du->card_type == TYPE_SDHC) {
+        addr = offset << 1;
+        step = 1;
     } else {
-        spi_bulk_write(io, bcount, (unsigned char *)data);
-        data += bcount;
-        for (i=bcount; i<SECTSIZE; i++)
-            spi_transfer(io, 0xFF);
+        addr = offset << 10;
+        step = SECTSIZE;
     }
-    /* Send dummy CRC. */
-    spi_transfer(io, 0xFF);
-    spi_transfer(io, 0xFF);
 
-    /* Check if data accepted. */
-    reply = spi_transfer(io, 0xFF);
-    if ((reply & 0x1f) != 0x05)
-    {
-        /* Data rejected. */
+    while (bcount > 0) {
+        n = bcount < SECTSIZE ? bcount : SECTSIZE;
+
+        spi_select(io);
+        reply = card_cmd(unit, CMD_WRITE_SINGLE, addr);
+        if (reply != 0) {
+            printf("sd%d: card_write: bad WRITE_SINGLE reply = %d, addr = %08x\n",
+                unit, reply, addr);
+            card_release(io);
+            return 0;
+        }
+
+        /* Gap byte, then the start token: the host sends it on writes. */
+        spi_transfer(io, 0xFF);
+        spi_transfer(io, DATA_START_BLOCK);
+
+        /* Send data; a short tail is padded with 0xFF. */
+        if (n == SECTSIZE) {
+            spi_bulk_write_32_be(io, SECTSIZE, data);
+        } else {
+            spi_bulk_write(io, n, (unsigned char *)data);
+            for (i = n; i < SECTSIZE; i++)
+                spi_transfer(io, 0xFF);
+        }
+        /* Send dummy CRC. */
+        spi_transfer(io, 0xFF);
+        spi_transfer(io, 0xFF);
+
+        /* Check if data accepted. */
+        reply = spi_transfer(io, 0xFF);
+        if ((reply & 0x1F) != 0x05) {
+            card_release(io);
+            printf("sd%d: card_write: data rejected, reply = %02x\n", unit, reply);
+            return 0;
+        }
+
+        /* Wait for write completion. */
+        {
+            int x = spl0();
+            card_wait_ready(unit, TIMO_WAIT_WDONE, &sd_timo_wait_wdone);
+            splx(x);
+        }
         card_release(io);
-        printf("sd%d: card_write: data rejected, reply = %02x\n", unit, reply);
-        return 0;
+
+        data += n;
+        bcount -= n;
+        addr += step;
     }
-
-    /* Wait for write completion. */
-    int x = spl0();
-    card_wait_ready(unit, TIMO_WAIT_WDONE, &sd_timo_wait_wdone);
-    splx(x);
-    card_release(io);
-
-    if (bcount > SECTSIZE)
-    {
-        /* Next sector. */
-        bcount -= SECTSIZE;
-        goto again;
-    }
-
-    /* Stop a write-multiple sequence. */
-    spi_select(io);
-    card_wait_ready(unit, TIMO_WAIT_WSTOP, &sd_timo_wait_wstop);
-    spi_transfer(io, STOP_TRAN_TOKEN);
-    card_wait_ready(unit, TIMO_WAIT_WIDLE, &sd_timo_wait_widle);
-    card_release(io);
     return 1;
 }
 
