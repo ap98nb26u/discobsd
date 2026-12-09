@@ -54,6 +54,18 @@ bdev /dev/sd0c
 major 0
 minor 3
 
+bdev /dev/md0
+major 6
+minor 0
+
+bdev /dev/md0a
+major 6
+minor 1
+
+bdev /dev/md0b
+major 6
+minor 2
+
 cdev /dev/rsd0
 major 19
 minor 0
@@ -69,6 +81,15 @@ minor 2
 cdev /dev/rsd0c
 major 19
 minor 3
+
+#
+# Files: /root
+#
+dir /root
+file /root/.profile
+
+symlink /.profile
+target root/.profile
 
 #
 # Files: /etc
@@ -89,6 +110,7 @@ file /bin/md5
 file /bin/rm
 file /bin/sh
 file /bin/sleep
+file /bin/stty
 file /bin/sync
 
 file /usr/bin/od
