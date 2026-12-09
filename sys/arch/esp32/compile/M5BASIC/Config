@@ -9,11 +9,11 @@ device          uart1
 options         "UART_BAUD=115200"
 options         "CONS_MAJOR=UART_MAJOR"
 options         "CONS_MINOR=0"
-device          md0                      # root in flash (md0a), swap in RAM (md0b)
+device          md0                      # swap in RAM (md0b)
 options         "MD_MACHDEP"
-config          unix    root on md0a
+config          unix    root on sd0b
                         swap on md0b
 controller      spi3
-device          sd0     at spi3          # TF card on VSPI
+device          sd0     at spi3          # root in TF card on VSPI (sd0b)
 options         "SPI_SD_ENABLED"
 options         "NSD=1"

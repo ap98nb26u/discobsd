@@ -1,4 +1,4 @@
 # ESP32 per-port fstab (installed over /etc/fstab by etc/Makefile when
-# MACHINE=esp32). Root is the read-only memory disk md0a in flash.
+# MACHINE=esp32). Root is the sd0b on the SD card.
 # NOTE: no blank lines, and a space after every '#' (fstabscan quirk).
-/dev/md0a	/	ufs	ro	1	1
+/dev/sd0b	/	ufs	rw	1	1
