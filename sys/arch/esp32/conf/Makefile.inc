@@ -9,7 +9,7 @@ FSIMG=		${TOPSRC}/distrib/esp32/rootfs.img
 
 installflash:
 	esptool --chip esp32 -p ${ESPPORT} write-flash \
-	    0x1000 ${ROM} 0x100000 ${FSIMG}
+	    0x1000 ${ROM}
 
 # Build the kernel in ${KERNDIR} if needed and run it under
 # Espressif's QEMU.
