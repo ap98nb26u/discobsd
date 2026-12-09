@@ -114,7 +114,8 @@ const struct bdevsw bdevsw[] = {
 		NOBDEV
 	},
 	{	/* 4 - swap */
-		NOBDEV
+		swopen,		swclose,	swstrategy,
+		swsize,		swcioctl,	0
 	},
 	{	/* 5 - spirams */
 		NOBDEV
