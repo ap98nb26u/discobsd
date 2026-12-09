@@ -23,10 +23,28 @@ dir /sbin
 dir /tmp
 dir /usr
 dir /usr/bin
+dir /usr/libexec
+dir /usr/sbin
+dir /var
+dir /var/cron
+dir /var/cron/tabs
+dir /var/log
+dir /var/run
 
+#
+# Character devices.
+#
 cdev /dev/console
 major 0
 minor 0
+
+cdev /dev/mem
+major 1
+minor 0
+
+cdev /dev/kmem
+major 1
+minor 1
 
 cdev /dev/null
 major 1
@@ -37,6 +55,10 @@ cdev /dev/zero
 major 1
 minor 3
 mode 0666
+
+cdev /dev/temp0
+major 4
+minor 0
 
 bdev /dev/sd0
 major 0
@@ -64,6 +86,22 @@ minor 1
 
 bdev /dev/md0b
 major 6
+minor 2
+
+bdev /dev/swap
+major 4
+minor 64
+
+bdev /dev/swap0
+major 4
+minor 0
+
+bdev /dev/swap1
+major 4
+minor 1
+
+bdev /dev/swap2
+major 4
 minor 2
 
 cdev /dev/rsd0
@@ -95,6 +133,18 @@ target root/.profile
 # Files: /etc
 #
 file /etc/fstab
+file /etc/gettytab
+file /etc/group
+file /etc/motd
+file /etc/passwd
+file /etc/rc
+mode 0775
+file /etc/rc.local
+mode 0775
+file /etc/shadow
+mode 0600
+file /etc/shells
+file /etc/ttys
 
 #
 # Files: /bin
@@ -102,26 +152,37 @@ file /etc/fstab
 default
 filemode 0775
 file /bin/cat
+file /bin/chmod
 file /bin/cp
+file /bin/date
 file /bin/dd
 file /bin/df
+file /bin/hostname
 file /bin/ls
 file /bin/md5
+file /bin/ps
 file /bin/rm
 file /bin/sh
 file /bin/sleep
 file /bin/stty
 file /bin/sync
-
+file /usr/bin/cmp
+file /usr/bin/login
 file /usr/bin/od
+file /usr/bin/sed
+file /usr/libexec/getty
 
 #
 # Files: /sbin
 #
 file /sbin/init
 mode 0700
-
+file /sbin/chown
 file /sbin/fsck
 file /sbin/mkfs
 file /sbin/mount
+file /sbin/reboot
+file /sbin/sysctl
 file /sbin/umount
+file /usr/sbin/cron
+file /usr/sbin/update
