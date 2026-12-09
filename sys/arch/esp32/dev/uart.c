@@ -16,6 +16,7 @@
 #include <sys/systm.h>
 #include <sys/config.h>
 #include <sys/stdint.h>
+#include <sys/proc.h>
 
 #include <machine/intr.h>
 #include <esp32/dev/uart.h>
@@ -51,6 +52,7 @@ uartopen(dev_t dev, int flag, int mode)
 {
     register struct tty *tp;
     register int unit = minor(dev);
+    struct proc *pp = u.u_procp;
 
     if (unit < 0 || unit >= NUART)
         return (ENXIO);
@@ -72,7 +74,23 @@ uartopen(dev_t dev, int flag, int mode)
     if ((tp->t_state & TS_XCLUDE) && u.u_uid != 0)
         return (EBUSY);
 
-    return ttyopen(dev, tp);
+    /*
+     * Opening the console with no process group makes it the controlling
+     * tty, recorded as /dev/console so ps matches ttyname(0). t_pgrp
+     * always becomes the opener, since update keeps the console open and
+     * the tty would otherwise stay in /etc/rc's group. init is skipped
+     * so ^C never reaches it.
+     */
+    tp->t_dev = dev;
+    if (pp->p_pid != 1 && pp->p_pgrp == 0) {
+        u.u_ttyp = tp;
+        u.u_ttyd = (CONS_MAJOR == UART_MAJOR && minor(dev) == CONS_MINOR) ?
+            makedev(0, 0) : dev;
+        tp->t_pgrp = pp->p_pid;
+        pp->p_pgrp = pp->p_pid;
+    }
+    tp->t_state &= ~TS_WOPEN;
+    return 0;
 }
 
 /*ARGSUSED*/
