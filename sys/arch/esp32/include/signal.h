@@ -34,6 +34,9 @@ struct	sigcontext {
 	u_int	sc_lbeg;
 	u_int	sc_lend;
 	u_int	sc_lcount;
+	u_int	sc_f[16];	/* f0..f15 */
+	u_int	sc_fcr;
+	u_int	sc_fsr;
 };
 
 #endif /* !_MACHINE_SIGNAL_H_ */

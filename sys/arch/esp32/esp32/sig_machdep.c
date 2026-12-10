@@ -36,6 +36,7 @@ sendsig(sig_t p, int sig, long mask)
 	struct trapframe *regs = u.u_frame;
 	struct sigframe *sfp;
 	int oonstack;
+	int i;
 
 	oonstack = u.u_sigstk.ss_flags & SA_ONSTACK;
 
@@ -81,26 +82,16 @@ sendsig(sig_t p, int sig, long mask)
 	sfp->sf_sc.sc_mask    = mask;
 	sfp->sf_sc.sc_pc      = regs->tf_pc;
 	sfp->sf_sc.sc_ps      = regs->tf_ps;
-	sfp->sf_sc.sc_a[0]    = regs->tf_a[0];
-	sfp->sf_sc.sc_a[1]    = regs->tf_a[1];
-	sfp->sf_sc.sc_a[2]    = regs->tf_a[2];
-	sfp->sf_sc.sc_a[3]    = regs->tf_a[3];
-	sfp->sf_sc.sc_a[4]    = regs->tf_a[4];
-	sfp->sf_sc.sc_a[5]    = regs->tf_a[5];
-	sfp->sf_sc.sc_a[6]    = regs->tf_a[6];
-	sfp->sf_sc.sc_a[7]    = regs->tf_a[7];
-	sfp->sf_sc.sc_a[8]    = regs->tf_a[8];
-	sfp->sf_sc.sc_a[9]    = regs->tf_a[9];
-	sfp->sf_sc.sc_a[10]   = regs->tf_a[10];
-	sfp->sf_sc.sc_a[11]   = regs->tf_a[11];
-	sfp->sf_sc.sc_a[12]   = regs->tf_a[12];
-	sfp->sf_sc.sc_a[13]   = regs->tf_a[13];
-	sfp->sf_sc.sc_a[14]   = regs->tf_a[14];
-	sfp->sf_sc.sc_a[15]   = regs->tf_a[15];
+	for (i = 0; i < 16; i++)
+		sfp->sf_sc.sc_a[i] = regs->tf_a[i];
 	sfp->sf_sc.sc_sar     = regs->tf_sar;
 	sfp->sf_sc.sc_lbeg    = regs->tf_lbeg;
 	sfp->sf_sc.sc_lend    = regs->tf_lend;
 	sfp->sf_sc.sc_lcount  = regs->tf_lcount;
+	for (i = 0; i < 16; i++)
+		sfp->sf_sc.sc_f[i] = regs->tf_f[i];
+	sfp->sf_sc.sc_fcr  = regs->tf_fcr;
+	sfp->sf_sc.sc_fsr  = regs->tf_fsr;
 
 	/* Call signal handler. */
 	regs->tf_a[0] = 0;
@@ -151,6 +142,10 @@ sigreturn(void)
 	regs->tf_lbeg   = scp->sc_lbeg;
 	regs->tf_lend   = scp->sc_lend;
 	regs->tf_lcount = scp->sc_lcount;
+	for (i = 0; i < 16; i++)
+		regs->tf_f[i] = scp->sc_f[i];
+	regs->tf_fcr = scp->sc_fcr;
+	regs->tf_fsr = scp->sc_fsr;
 
 	regs->tf_ps = PS_UM | PS_WOE | PS_EXCM;
 }
