@@ -1,10 +1,28 @@
 #
-# Root filesystem for the M5Stack Basic kernel (md0a: a read-only image
-# in flash at FS_FLASH, see kern_esp32.ldscript).  Enough to run /sbin/init
-# and a single-user /bin/sh.
+# Root filesystem for the M5Stack Basic kernel: sd0b, the second
+# partition of the TF card.  Enough for /etc/rc, a multi-user login,
+# ps and cron.
 #
-#   tools/bin/fsutil --new --size=1024 --manifest=distrib/esp32/mi.esp32 \
-#       distrib/esp32/rootfs.img distrib/obj/destdir.esp32
+# Card layout (MBR, three primary partitions):
+#   sd0a  any   not used by DiscoBSD (left to the PC)
+#   sd0b  b7    root, built from this manifest
+#   sd0c  b8    swap; 8 MB is plenty.  fsck of a large root also
+#               takes its scratch space from swap (about 86 KB for
+#               a 300 MB root), more than a RAM swap can spare.
+#
+# Build the filesystem straight on the card from a Linux host, where
+# sdX is the card (under WSL2, attach the USB card reader with usbipd
+# first).  fsutil warns unless partition 2 is of type b7.
+#
+#   sfdisk --part-type /dev/sdX 2 b7
+#   sfdisk --part-type /dev/sdX 3 b8
+#   tools/bin/fsutil --new --partition=2 \
+#       --manifest=distrib/esp32/mi.esp32 /dev/sdX distrib/obj/destdir.esp32
+#   tools/bin/fsutil --check --partition=2 /dev/sdX
+#
+# "make distribution" does not finish for esp32 yet, so refresh
+# distrib/obj/destdir.esp32/etc from etc/ by hand when it changes
+# (etc/fstab.esp32 goes in as /etc/fstab).
 #
 default
 owner 0
