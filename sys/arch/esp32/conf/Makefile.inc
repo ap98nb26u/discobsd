@@ -18,6 +18,7 @@ FSIMG=		${TOPSRC}/distrib/esp32/rootfs.img
 
 ${FSIMG}: distrib/esp32/mi.esp32
 	rm -f $@
+	$(MAKE) -C ${TOPSRC}/share/examples/esp32 DESTDIR=${DESTDIR} install
 	$(FSUTIL) --new --size=`expr $(FS_MBYTES) \* 1024` \
 	    --manifest=distrib/esp32/mi.esp32 $@ ${DESTDIR}
 
@@ -25,6 +26,7 @@ ${FSIMG}: distrib/esp32/mi.esp32
 #   make MACHINE=esp32 MACHINE_ARCH=xtensa SDCARD=/dev/sdX installfs
 installfs:
 	@[ -n "${SDCARD}" ] || (echo "SDCARD not defined." && exit 1)
+	$(MAKE) -C ${TOPSRC}/share/examples/esp32 DESTDIR=${DESTDIR} install
 	sudo sfdisk --part-type ${SDCARD} 2 b7
 	sudo sfdisk --part-type ${SDCARD} 3 b8
 	sudo $(FSUTIL) --new --partition=2 \

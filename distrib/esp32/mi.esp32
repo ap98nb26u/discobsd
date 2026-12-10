@@ -48,6 +48,9 @@ dir /usr
 dir /usr/bin
 dir /usr/libexec
 dir /usr/sbin
+dir /usr/share
+dir /usr/share/examples
+dir /usr/share/examples/esp32
 dir /var
 dir /var/cron
 dir /var/cron/tabs
@@ -237,3 +240,11 @@ file /sbin/sysctl
 file /sbin/umount
 file /usr/sbin/cron
 file /usr/sbin/update
+
+#
+# Files: /usr/share/examples/esp32
+#
+file /usr/share/examples/esp32/Makefile
+file /usr/share/examples/esp32/fptest.c
+file /usr/share/examples/esp32/fptest
+mode 0755
