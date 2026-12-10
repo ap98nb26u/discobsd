@@ -274,7 +274,28 @@ _exc_save:
 	s32i	a0, a2, TF_PC
 	rsr	a0, PS
 	s32i	a0, a2, TF_PS
-	rsr	a0, SAR
+	bbci	a0, 5, 1f	/* PS.UM clear: kernel frame, no FP */
+	ssi	f0, a2, TF_F(0)
+	ssi	f1, a2, TF_F(1)
+	ssi	f2, a2, TF_F(2)
+	ssi	f3, a2, TF_F(3)
+	ssi	f4, a2, TF_F(4)
+	ssi	f5, a2, TF_F(5)
+	ssi	f6, a2, TF_F(6)
+	ssi	f7, a2, TF_F(7)
+	ssi	f8, a2, TF_F(8)
+	ssi	f9, a2, TF_F(9)
+	ssi	f10, a2, TF_F(10)
+	ssi	f11, a2, TF_F(11)
+	ssi	f12, a2, TF_F(12)
+	ssi	f13, a2, TF_F(13)
+	ssi	f14, a2, TF_F(14)
+	ssi	f15, a2, TF_F(15)
+	rur.fcr	a0
+	s32i	a0, a2, TF_FCR
+	rur.fsr	a0
+	s32i	a0, a2, TF_FSR
+1:	rsr	a0, SAR
 	s32i	a0, a2, TF_SAR
 	rsr	a0, LBEG
 	s32i	a0, a2, TF_LBEG
@@ -312,7 +333,28 @@ _exc_restore:	/* a2 = frame */
 	l32i	a0, a2, TF_PS
 	wsr	a0, PS
 	rsync
-	l32i	a0, a2, TF_PC
+	bbci	a0, 5, 2f	/* returning to the kernel: no FP */
+	l32i	a0, a2, TF_FCR
+	wur.fcr	a0
+	l32i	a0, a2, TF_FSR
+	wur.fsr	a0
+	lsi	f0, a2, TF_F(0)
+	lsi	f1, a2, TF_F(1)
+	lsi	f2, a2, TF_F(2)
+	lsi	f3, a2, TF_F(3)
+	lsi	f4, a2, TF_F(4)
+	lsi	f5, a2, TF_F(5)
+	lsi	f6, a2, TF_F(6)
+	lsi	f7, a2, TF_F(7)
+	lsi	f8, a2, TF_F(8)
+	lsi	f9, a2, TF_F(9)
+	lsi	f10, a2, TF_F(10)
+	lsi	f11, a2, TF_F(11)
+	lsi	f12, a2, TF_F(12)
+	lsi	f13, a2, TF_F(13)
+	lsi	f14, a2, TF_F(14)
+	lsi	f15, a2, TF_F(15)
+2:	l32i	a0, a2, TF_PC
 	wsr	a0, EPC1
 	l32i	a0, a2, TF_SAR
 	wsr	a0, SAR
@@ -383,6 +425,11 @@ _start:
 	/* Our vector table. */
 	movi	a0, _vector_table
 	wsr	a0, VECBASE
+
+	/* Coprocessor 0 (FPU) for user code; the kernel never uses it. */
+	movi	a0, 1
+	wsr	a0, CPENABLE
+	rsync
 
 	/* Our stack; a0=0 terminates backtraces. */
 	movi	a1, _kstack_top

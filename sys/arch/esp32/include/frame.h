@@ -34,7 +34,11 @@
 #define TF_LCOUNT (TF_SAR + 12)
 #define TF_CAUSE  (TF_SAR + 16) /* EXCCAUSE */
 #define TF_VADDR  (TF_SAR + 20) /* EXCVADDR */
-#define TF_SIZE   (TF_SAR + 24) /* 96 */
+#define TF_F0     (TF_SAR + 24) /* 96: f0..f15, user frames only */
+#define TF_F(n)   (TF_F0 + (n) * 4)
+#define TF_FCR    TF_F(16)      /* 160 */
+#define TF_FSR    (TF_FCR + 4)
+#define TF_SIZE   (TF_FCR + 8)  /* 168 */
 
 /*
  * Stack space taken by one exception frame.  The 32 bytes left on top
@@ -54,11 +58,16 @@ struct	trapframe {
 	unsigned tf_lcount;
 	unsigned tf_cause;
 	unsigned tf_vaddr;
+	unsigned tf_f[16];  /* f0..f15 for user code */
+	unsigned tf_fcr;
+	unsigned tf_fsr;
 };
 
 #define	tf_ra	tf_a[0]   /* return address (top 2 bits = call size) */
 #define	tf_sp	tf_a[1]   /* stack pointer (user sp for a user frame) */
 
+_Static_assert(__builtin_offsetof(struct trapframe, tf_f) == TF_F0, "TF_F0");
+_Static_assert(__builtin_offsetof(struct trapframe, tf_fcr) == TF_FCR, "TF_FCR");
 _Static_assert(__builtin_offsetof(struct trapframe, tf_sar) == TF_SAR, "TF_SAR");
 _Static_assert(__builtin_offsetof(struct trapframe, tf_vaddr) == TF_VADDR, "TF_VADDR");
 _Static_assert(sizeof(struct trapframe) == TF_SIZE, "TF_SIZE");

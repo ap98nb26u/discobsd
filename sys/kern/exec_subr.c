@@ -146,6 +146,8 @@ void exec_setupstack(unsigned entryaddr, struct exec_params *epp)
     u.u_frame->tf_a[4] = (int)envp;     /* envp */
     u.u_frame->tf_ra   = 0;
     u.u_frame->tf_ps   = PS_UM | PS_WOE | PS_EXCM;   /* INTLEVEL 0 */
+    u.u_frame->tf_fcr  = 0;     /* round to nearest, no traps */
+    u.u_frame->tf_fsr  = 0;
 #else
 #error "set up top of stack for unknown architecture"
 #endif
