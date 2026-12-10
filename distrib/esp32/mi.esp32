@@ -20,9 +20,14 @@
 #       --manifest=distrib/esp32/mi.esp32 /dev/sdX distrib/obj/destdir.esp32
 #   tools/bin/fsutil --check --partition=2 /dev/sdX
 #
-# "make distribution" does not finish for esp32 yet, so refresh
-# distrib/obj/destdir.esp32/etc from etc/ by hand when it changes
-# (etc/fstab.esp32 goes in as /etc/fstab).
+# Both need MACHINE=esp32 MACHINE_ARCH=xtensa on the make command line
+# (without them make builds for stm32, whose installfs dd's a whole
+# disk image over the card):
+#
+#   make MACHINE=esp32 MACHINE_ARCH=xtensa distribution
+#       builds the tree and distrib/esp32/rootfs.img (a 32 MB copy)
+#   make MACHINE=esp32 MACHINE_ARCH=xtensa SDCARD=/dev/sdX installfs
+#       runs the steps above on the card
 #
 default
 owner 0
