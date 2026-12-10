@@ -8,13 +8,17 @@ TOPSRC!=cd ../../..; pwd
 include ${TOPSRC}/share/mk/sys.mk
 
 EXDIR=		/usr/share/examples/esp32
-PROG=		fptest
+PROG=		fptest nptest
 DEPS=		$(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
 
 all:		${PROG}
 
 fptest:		fptest.o ${DEPS}
 		${CC} ${CFLAGS} ${LDFLAGS} -o $@.elf fptest.o -lc
+		${ELF2AOUT} $@.elf $@ && rm -f $@.elf
+
+nptest:		nptest.o ${DEPS}
+		${CC} ${CFLAGS} ${LDFLAGS} -o $@.elf nptest.o -lc
 		${ELF2AOUT} $@.elf $@ && rm -f $@.elf
 
 install:	all

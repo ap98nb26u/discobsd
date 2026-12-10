@@ -248,3 +248,6 @@ file /usr/share/examples/esp32/Makefile
 file /usr/share/examples/esp32/fptest.c
 file /usr/share/examples/esp32/fptest
 mode 0755
+file /usr/share/examples/esp32/nptest.c
+file /usr/share/examples/esp32/nptest
+mode 0755
