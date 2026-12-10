@@ -259,15 +259,64 @@ idle(void)
 void
 cpu_reboot(void)
 {
+	int timo = 100000;
+
+	(void)splhigh();
+	/* Let the console finish "syncing disks... done" first. */
+	while (UART_TXCOUNT() != 0 && --timo)
+		;
+	mdelay(2);	/* the last character leaves the shift register */
+	RTC_CNTL_OPTIONS0 |= RTC_CNTL_SW_SYS_RST;
+	for (;;)
+		;
 }
 
 void
 boot(dev_t dev, int howto)
 {
 
+	if ((howto & RB_NOSYNC) == 0 && waittime < 0 && bfreelist[0].b_forw) {
+		struct fs *fp;
+		struct buf *bp;
+		int iter, nbusy;
+
+		fp = getfs(rootdev);
+		if (fp)
+			fp->fs_fmod = 1;
+		waittime = 0;
+		printf("syncing disks... ");
+		(void)splnet();
+		sync();
+		for (iter = 0; iter < 20; iter++) {
+			nbusy = 0;
+			for (bp = &buf[NBUF]; --bp >= buf;)
+				if (bp->b_flags & B_BUSY)
+					nbusy++;
+			if (nbusy == 0)
+				break;
+			printf("%d ", nbusy);
+			mdelay(40L * iter);
+		}
+		printf("done\n");
+	}
+	(void)splhigh();
+	if (!(howto & RB_HALT)) {
+		if ((howto & RB_DUMP) && dumpdev != NODEV) {
+			(*dump)(dumpdev);
+		}
+		cpu_reboot();
+		/* NOTREACHED */
+	}
 	printf("halted\n");
+
+#ifdef HALTREBOOT
+	printf("press any key to reboot...\n");
+	(void)uartgetc(dev);
+	cpu_reboot();
+	printf("reboot failed; spinning\n");
+#endif
 	for (;;)
-		;
+		__asm__ volatile ("waiti 15");
 	/* NOTREACHED */
 }
 

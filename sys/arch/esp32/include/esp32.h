@@ -8,6 +8,10 @@
 #define TIMG0_WDTWPROTECT	(*(volatile uint32_t *)0x3FF5F064)
 #define WDT_WKEY		0x50D83AA1
 
+/* Software system reset: everything but the RTC, then the ROM boots again. */
+#define RTC_CNTL_OPTIONS0	(*(volatile uint32_t *)0x3FF48000)
+#define RTC_CNTL_SW_SYS_RST	(1u << 31)
+
 /*
  * ESP32 ROM functions (addresses from ESP-IDF esp32.rom.ld).  The ROM is
  * too far from IRAM for a direct call8 (+-512K), and GCC turns a call
