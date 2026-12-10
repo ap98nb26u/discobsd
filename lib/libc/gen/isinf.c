@@ -3,6 +3,7 @@
  * Changed to return -1 for -Inf by Ulrich Drepper <drepper@cygnus.com>.
  * Public domain.
  */
+#if __SIZEOF_DOUBLE__ != __SIZEOF_FLOAT__
 #include <math.h>
 
 /*
@@ -20,3 +21,4 @@ int isinf (double x)
 	lx |= -lx;
 	return ~(lx >> 31) & (hx >> 30);
 }
+#endif

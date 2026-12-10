@@ -24,7 +24,10 @@ int isnanf (float x)
 	return ul >> 31;
 }
 
+#if __SIZEOF_DOUBLE__ == __SIZEOF_FLOAT__
 /*
- * For PIC32, double is the same as float.
+ * double is the same as float on PIC32; where double is 64-bit
+ * (arm, xtensa) isnan.c provides the real one.
  */
 int isnan (double x) __attribute__((alias ("isnanf")));
+#endif

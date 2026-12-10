@@ -24,7 +24,10 @@ int isinff (float x)
 	return ~((v | -v) >> 31) & (u.s32 >> 30);
 }
 
+#if __SIZEOF_DOUBLE__ == __SIZEOF_FLOAT__
 /*
- * For PIC32, double is the same as float.
+ * double is the same as float on PIC32; where double is 64-bit
+ * (arm, xtensa) isinf.c provides the real one.
  */
 int isinf (double x) __attribute__((alias ("isinff")));
+#endif

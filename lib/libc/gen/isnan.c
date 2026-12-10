@@ -6,6 +6,7 @@
  * software is freely granted, provided that this notice
  * is preserved.
  */
+#if __SIZEOF_DOUBLE__ != __SIZEOF_FLOAT__
 #include <math.h>
 
 /*
@@ -24,3 +25,4 @@ int isnan (double x)
 	hx = 0x7ff00000 - hx;
 	return (int) (((unsigned long) hx) >> 31);
 }
+#endif
