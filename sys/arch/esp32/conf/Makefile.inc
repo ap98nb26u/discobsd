@@ -5,7 +5,32 @@ ROM=		${KERNDIR}/${KERN}.bin
 QEMU?=		/opt/qemu-esp-9.2.2/bin/qemu-system-xtensa
 # USB serial port of the board (CH9102F: ttyACM*, CP2104: ttyUSB*)
 ESPPORT?=	/dev/ttyACM0
+
+#
+# Root filesystem: a bare filesystem (no MBR) built from mi.esp32 alone,
+# for sd0b, the second partition of the TF card; swap is sd0c.  The
+# generic full-disk image of the top-level Makefile does not fit this
+# layout, so PORT_CUSTOM_FSIMAGE switches it off.
+#
+PORT_CUSTOM_FSIMAGE=	1
+FS_MBYTES=	32
 FSIMG=		${TOPSRC}/distrib/esp32/rootfs.img
+
+${FSIMG}: distrib/esp32/mi.esp32
+	rm -f $@
+	$(FSUTIL) --new --size=`expr $(FS_MBYTES) \* 1024` \
+	    --manifest=distrib/esp32/mi.esp32 $@ ${DESTDIR}
+
+# Build the root straight on the card's sd0b, filling the partition:
+#   make MACHINE=esp32 MACHINE_ARCH=xtensa SDCARD=/dev/sdX installfs
+installfs:
+	@[ -n "${SDCARD}" ] || (echo "SDCARD not defined." && exit 1)
+	sudo sfdisk --part-type ${SDCARD} 2 b7
+	sudo sfdisk --part-type ${SDCARD} 3 b8
+	sudo $(FSUTIL) --new --partition=2 \
+	    --manifest=distrib/esp32/mi.esp32 ${SDCARD} ${DESTDIR}
+	sudo $(FSUTIL) --check --partition=2 ${SDCARD}
+	sync
 
 installflash:
 	esptool --chip esp32 -p ${ESPPORT} write-flash \
@@ -18,4 +43,4 @@ qemu:
 	timeout --foreground 15 ${QEMU} -nographic -machine esp32 \
 	    -drive file=${KERNDIR}/flash.bin,if=mtd,format=raw; true
 
-.PHONY: installflash qemu
+.PHONY: installfs installflash qemu
