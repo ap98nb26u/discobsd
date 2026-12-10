@@ -118,14 +118,22 @@ SYSTEM_LD_TAIL=	${SIZE} $@; cp $@ $@.elf; \
 
 QEMU?=		/opt/qemu-esp-9.2.2/bin/qemu-system-xtensa
 FSIMG?=		$S/../distrib/esp32/rootfs.img
+# md0a's slot, FS_SIZE in kern_esp32.ldscript.
+FS_SIZE_KB?=	1024
 
 # The root image goes at FS_FLASH in kern_esp32.ldscript:
-# seek=256 blocks of 4096 = 0x100000.
+# seek=256 blocks of 4096 = 0x100000.  An image larger than md0a (the
+# SD card root of make distribution) is left out, so flash.bin stays
+# 16 MB and QEMU still boots the kernel, up to mounting root.
 flash.bin: unix $(wildcard ${FSIMG})
 	dd if=/dev/zero bs=1M count=16 2>/dev/null | tr '\000' '\377' > $@
 	dd if=unix.bin of=$@ bs=4096 seek=1 conv=notrunc 2>/dev/null
-	if [ -f ${FSIMG} ]; then \
-	    dd if=${FSIMG} of=$@ bs=4096 seek=256 conv=notrunc 2>/dev/null; fi
+	if [ -f ${FSIMG} ] && \
+	    [ `wc -c < ${FSIMG}` -le `expr ${FS_SIZE_KB} \* 1024` ]; then \
+	    dd if=${FSIMG} of=$@ bs=4096 seek=256 conv=notrunc 2>/dev/null; \
+	else \
+	    echo "flash.bin: ${FSIMG} missing or larger than md0a, not included"; \
+	fi
 
 run: flash.bin
 	timeout --foreground 15 ${QEMU} -nographic -machine esp32 \
