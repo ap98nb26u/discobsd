@@ -26,7 +26,7 @@ ${FSIMG}: distrib/esp32/_manifest
 	    --manifest=distrib/esp32/_manifest $@ ${DESTDIR}
 
 # Build the root straight on the card's sd0b, filling the partition:
-#   make MACHINE=esp32 MACHINE_ARCH=xtensa SDCARD=/dev/sdX installfs
+#   make MACHINE=esp32 SDCARD=/dev/sdX installfs
 installfs: distrib/esp32/_manifest
 	@[ -n "${SDCARD}" ] || (echo "SDCARD not defined." && exit 1)
 	$(MAKE) -C ${TOPSRC}/share/examples/esp32 DESTDIR=${DESTDIR} install

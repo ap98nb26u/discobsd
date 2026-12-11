@@ -22,13 +22,12 @@
 #       --manifest=distrib/esp32/_manifest /dev/sdX distrib/obj/destdir.esp32
 #   tools/bin/fsutil --check --partition=2 /dev/sdX
 #
-# Both need MACHINE=esp32 MACHINE_ARCH=xtensa on the make command line
-# (without them make builds for stm32, whose installfs dd's a whole
-# disk image over the card):
+# Both need MACHINE=esp32 on the make command line (without it make
+# builds for stm32, whose installfs dd's a whole disk image over the card):
 #
-#   make MACHINE=esp32 MACHINE_ARCH=xtensa distribution
+#   make MACHINE=esp32 distribution
 #       builds the tree and distrib/esp32/rootfs.img (a 32 MB copy)
-#   make MACHINE=esp32 MACHINE_ARCH=xtensa SDCARD=/dev/sdX installfs
+#   make MACHINE=esp32 SDCARD=/dev/sdX installfs
 #       runs the steps above on the card
 #
 default

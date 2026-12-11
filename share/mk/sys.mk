@@ -2,7 +2,8 @@
 # $ make MACHINE=pic32 MACHINE_ARCH=mips
 #
 MACHINE		?= stm32
-MACHINE_ARCH	?= arm
+MACHINE_ARCH	?= $(strip $(if $(filter pic32,$(MACHINE)),mips,\
+    $(if $(filter esp32 esp32s3,$(MACHINE)),xtensa,arm)))
 
 unix=		We run DiscoBSD.
 OSMAJOR=	2

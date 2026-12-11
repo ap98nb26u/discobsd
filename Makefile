@@ -14,7 +14,8 @@ TOPSRC!=	pwd
 # $ make MACHINE=pic32 MACHINE_ARCH=mips
 #
 MACHINE		?= stm32
-MACHINE_ARCH	?= arm
+MACHINE_ARCH	?= $(strip $(if $(filter pic32,$(MACHINE)),mips,\
+    $(if $(filter esp32 esp32s3,$(MACHINE)),xtensa,arm)))
 
 DESTDIR?=	${TOPSRC}/distrib/obj/destdir.${MACHINE}
 RELEASEDIR?=	${TOPSRC}/distrib/obj/releasedir
