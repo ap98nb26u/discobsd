@@ -1,0 +1,120 @@
+#
+# Machine dependent ESP32 root file system manifest file.
+#
+# Root filesystem for the M5Stack Basic kernel: sd0b, the second
+# partition of the TF card.
+#
+# Card layout (MBR, three primary partitions):
+#   sd0a  any   not used by DiscoBSD (left to the PC)
+#   sd0b  b7    root, built from this manifest
+#   sd0c  b8    swap; 8 MB is plenty.  fsck of a large root also
+#               takes its scratch space from swap (about 86 KB for
+#               a 300 MB root), more than a RAM swap can spare.
+#
+# Build the filesystem straight on the card from a Linux host, where
+# sdX is the card (under WSL2, attach the USB card reader with usbipd
+# first).  fsutil warns unless partition 2 is of type b7.
+#
+#   sfdisk --part-type /dev/sdX 2 b7
+#   sfdisk --part-type /dev/sdX 3 b8
+#   cat distrib/base/mi distrib/esp32/md.esp32 > distrib/esp32/_manifest
+#   tools/bin/fsutil --new --partition=2 \
+#       --manifest=distrib/esp32/_manifest /dev/sdX distrib/obj/destdir.esp32
+#   tools/bin/fsutil --check --partition=2 /dev/sdX
+#
+# Both need MACHINE=esp32 MACHINE_ARCH=xtensa on the make command line
+# (without them make builds for stm32, whose installfs dd's a whole
+# disk image over the card):
+#
+#   make MACHINE=esp32 MACHINE_ARCH=xtensa distribution
+#       builds the tree and distrib/esp32/rootfs.img (a 32 MB copy)
+#   make MACHINE=esp32 MACHINE_ARCH=xtensa SDCARD=/dev/sdX installfs
+#       runs the steps above on the card
+#
+default
+owner 0
+group 0
+dirmode 0775
+filemode 0664
+
+#
+# Directories.
+#
+dir /mnt
+
+#
+# Block devices.
+#
+# Major Minor Name  Device
+# -------------------------
+#   6     0   md0   Memory disk
+#   6     1   md0a  Partition 1: root file system
+#   6     2   md0b  Partition 2: swap space
+bdev /dev/md0
+major 6
+minor 0
+bdev /dev/md0a
+major 6
+minor 1
+bdev /dev/md0b
+major 6
+minor 2
+
+#
+# Character devices.
+#
+cdev /dev/rsd0
+major 19
+minor 0
+cdev /dev/rsd0a
+major 19
+minor 1
+cdev /dev/rsd0b
+major 19
+minor 2
+cdev /dev/rsd0c
+major 19
+minor 3
+
+#
+# Files: /etc
+#
+# Override the base/mi settings.
+symlink /etc/localtime
+target /usr/share/zoneinfo/Japan
+
+#
+# Files: /usr/include
+#
+default
+filemode 0664
+dir /usr/include
+dir /usr/include/machine
+file /usr/include/machine/cpu.h
+file /usr/include/machine/debug.h
+file /usr/include/machine/elf_machdep.h
+file /usr/include/machine/esp32.h
+file /usr/include/machine/_float.h
+file /usr/include/machine/frame.h
+file /usr/include/machine/intr.h
+file /usr/include/machine/io.h
+file /usr/include/machine/limits.h
+file /usr/include/machine/machparam.h
+file /usr/include/machine/mpuvar.h
+file /usr/include/machine/setjmp.h
+file /usr/include/machine/signal.h
+file /usr/include/machine/types.h
+
+#
+# Files: /usr/share/examples/esp32
+#
+default
+filemode 0644
+dir /usr/share/examples/esp32
+file /usr/share/examples/esp32/Makefile
+file /usr/share/examples/esp32/fptest.c
+file /usr/share/examples/esp32/fptest
+mode 0755
+file /usr/share/examples/esp32/nptest.c
+file /usr/share/examples/esp32/nptest
+mode 0755
