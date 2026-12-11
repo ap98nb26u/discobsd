@@ -13,7 +13,11 @@ double  sinh(double), cosh(double), tanh(double);
 double  j0(double), j1(double), jn(int, double);
 double  y0(double), y1(double), yn(int, double);
 
-#define HUGE_VAL    3.40282347e+38 /* TBD??? use infinity? */
+#if __SIZEOF_DOUBLE__ == __SIZEOF_FLOAT__
+#define HUGE_VAL    3.40282347e+38 /* double is float: its largest value */
+#else
+#define HUGE_VAL    __builtin_huge_val()  /* +Inf */
+#endif
 
 int isnanf(float x);
 int isnan(double x);
