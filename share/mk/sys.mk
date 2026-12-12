@@ -5,6 +5,49 @@ MACHINE		?= stm32
 MACHINE_ARCH	?= $(strip $(if $(filter pic32,$(MACHINE)),mips,\
     $(if $(filter esp32 esp32s3,$(MACHINE)),xtensa,arm)))
 
+# --- Object directories ---------------------------------------------------
+# SRCDIR is the directory of the Makefile that included this file. OBJDIR
+# is where its objects go when it builds out of the source tree: the same
+# relative path under ${OBJTOP}. A make running in OBJDIR (started by
+# SUBDIR_MAKE as "make -C ${OBJDIR} -f ${SRCDIR}/Makefile") finds its
+# sources through VPATH. realpath keeps the two trees comparable when
+# TOPSRC was reached through a symbolic link.
+SRCDIR:=	$(realpath $(dir $(firstword $(MAKEFILE_LIST))))
+_TOPSRC:=	$(realpath ${TOPSRC})
+OBJTOP?=	${_TOPSRC}/obj/${MACHINE}
+OBJDIR:=	${OBJTOP}$(patsubst ${_TOPSRC}%,%,${SRCDIR})
+ifneq (${CURDIR},${SRCDIR})
+VPATH:=		${SRCDIR}
+endif
+
+# Run make for subdirectory $$d - a shell variable of the calling loop -
+# in its object directory. TOPSRC goes on the command line so that it
+# beats each Makefile's own "TOPSRC!=cd ../..; pwd" (which would point
+# into the object tree there) and reaches every make below through
+# MAKEFLAGS.
+SUBDIR_MAKE=	mkdir -p ${OBJDIR}/$$d && \
+		${MAKE} -C ${OBJDIR}/$$d -f ${SRCDIR}/$$d/Makefile TOPSRC=${_TOPSRC}
+
+# --- Mixed-MACHINE guard ----------------------------------------------------
+# A directory that still builds in the source tree records in .machine the
+# MACHINE its objects (*.o, *.a) were built for. Stop when objects are
+# there for another MACHINE - or for an unknown one, built before this
+# guard existed - rather than link them into the wrong port. "make clean"
+# is always allowed and forgets the record. Object directories need no
+# guard: their path already names the MACHINE, which is also what lets
+# several MACHINEs build at the same time.
+ifeq (${CURDIR},${SRCDIR})
+_GUARD_ONLYCLEAN:= $(if ${MAKECMDGOALS},$(if $(filter-out clean,${MAKECMDGOALS}),,yes))
+_GUARD_STAMP:=	$(strip $(file <.machine))
+ifeq (${_GUARD_ONLYCLEAN},yes)
+$(shell rm -f .machine)
+else ifeq ($(wildcard *.o *.a),)
+$(file >.machine,${MACHINE})
+else ifneq (${_GUARD_STAMP},${MACHINE})
+$(error ${CURDIR} holds objects built for $(or ${_GUARD_STAMP},an unknown MACHINE), not ${MACHINE}: run "make MACHINE=$(or ${_GUARD_STAMP},<that machine>) clean" first)
+endif
+endif
+
 unix=		We run DiscoBSD.
 OSMAJOR=	2
 OSMINOR=	7

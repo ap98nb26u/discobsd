@@ -29,3 +29,8 @@
 *.img
 
 Makefile.user
+
+# Per-MACHINE object directories and the in-tree guard record
+# (see share/mk/sys.mk).
+/obj/
+.machine
