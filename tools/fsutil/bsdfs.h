@@ -21,6 +21,8 @@
  * arising out of or in connection with the use or performance of
  * this software.
  */
+#include <sys/types.h>
+
 #define BSDFS_BSIZE             1024    /* block size */
 #define BSDFS_ROOT_INODE        2       /* root directory in inode 2 */
 #define BSDFS_LOSTFOUND_INODE   3       /* lost+found directory in inode 3 */
@@ -65,7 +67,7 @@ typedef struct {
     int             dirty;              /* sync needed */
     int             modified;           /* write_block was called */
     unsigned char   part_type;
-    unsigned        part_offset;
+    off_t           part_offset;
     unsigned        part_nsectors;
 
     unsigned        isize;              /* size in blocks of superblock + I list */

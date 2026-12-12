@@ -148,6 +148,7 @@ int fs_write (fs_t *fs, unsigned char *data, int bytes)
 int fs_set_partition (fs_t *fs, unsigned pindex)
 {
     unsigned char buf [512], *entry;
+    unsigned start;
 
     if (pindex > 4 || pindex < 1) {
         fprintf (stderr, "%s: incorrect partition index=%u\n",
@@ -165,7 +166,7 @@ int fs_set_partition (fs_t *fs, unsigned pindex)
     /* Read partition entry. */
     entry = &buf [446 + (pindex-1)*16];
     fs->part_type = entry [4];
-    fs->part_offset = *(unsigned*) &entry [8];
+    start = *(unsigned*) &entry [8];
     fs->part_nsectors = *(unsigned*) &entry [12];
     if (fs->part_type == 0) {
         fprintf (stderr, "%s: Partition %u not allocated.\n",
@@ -176,12 +177,12 @@ int fs_set_partition (fs_t *fs, unsigned pindex)
         fprintf (stderr, "%s: Warning: unexpected type of RetroBSD partition\n",
             fs->filename);
     }
-    if (fs->part_offset & 1) {
+    if (start & 1) {
         fprintf (stderr, "%s: Incorrect partition offset=%u, must be even\n",
-            fs->filename, fs->part_offset);
+            fs->filename, start);
         return 0;
     }
-    fs->part_offset *= 512;
+    fs->part_offset = (off_t) start * 512;
 //printf ("Partition %u, type %02x, offset=%uk, length=%uk\n", pindex, fs->part_type, fs->part_offset/1024, fs->part_nsectors/2);
     return fs_seek (fs, 0);
 }
