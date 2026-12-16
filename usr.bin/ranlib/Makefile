@@ -34,4 +34,4 @@ install:
 		${INSTALL} ranlib ${DESTDIR}/usr/bin/ranlib
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-ranlib: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+ranlib: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

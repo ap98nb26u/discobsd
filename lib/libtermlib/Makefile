@@ -26,7 +26,7 @@ all:    ../libtermcap.a termcap
 .PHONY: termcap
 
 termcap:
-	cd termcap && ${MAKE}
+	${MAKE} -C ${SRCDIR}/termcap
 
 ../libtermcap.a: ${OBJS}
 	$(AR) cr ../libtermcap.a ${OBJS}
@@ -39,7 +39,7 @@ install: all
 #	@-rm -f ${DESTDIR}/usr/lib/libtermlib.a
 #	ln ${DESTDIR}/usr/lib/libtermcap.a ${DESTDIR}/usr/lib/libtermlib.a
 #	$(RANLIB) ${DESTDIR}/usr/lib/libtermcap.a
-	$(MAKE) -C termcap install
+	$(MAKE) -C ${SRCDIR}/termcap install
 #	cp ../libtermcap_p.a ${DESTDIR}/usr/lib/libtermcap_p.a
 #	@-rm -f ${DESTDIR}/usr/lib/libtermlib_p.a
 #	ln ${DESTDIR}/usr/lib/libtermcap_p.a ${DESTDIR}/usr/lib/libtermlib_p.a
@@ -54,7 +54,7 @@ tags:
 clean:
 	-rm -f *.o profiled/*.o
 	-rm -f ../libtermcap.a ../libtermcap_p.a
-	-rm -f termcap/termcap termcap/termcap.full
+	-rm -f ${SRCDIR}/termcap/termcap ${SRCDIR}/termcap/termcap.full
 
 VGRIND=	csh /usr/ucb/vgrind
 vgrind:

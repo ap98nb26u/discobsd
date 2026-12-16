@@ -18,4 +18,4 @@ CFLAGS+=	-DGBA
 LDFLAGS=-N -nostartfiles -fno-dwarf2-cfi-asm \
 	${LDWARN} \
 	-T${TOPSRC}/sys/arch/gba/conf/elf32-gba.ld \
-	${TOPSRC}/lib/crt0.o -L${TOPSRC}/lib
+	${OBJTOP}/lib/crt0.o -L${OBJTOP}/lib

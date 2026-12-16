@@ -55,4 +55,4 @@ install:        warp $(PRIVATE)
 		[ -f $(PRIVLIB)/warp.news ] || cp warp.news $(PRIVLIB)
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-warp: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+warp: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

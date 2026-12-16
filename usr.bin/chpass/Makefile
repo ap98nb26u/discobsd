@@ -59,4 +59,4 @@ tags:           ${SRCS}
 		ctags ${SRCS}
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-chpass: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+chpass: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

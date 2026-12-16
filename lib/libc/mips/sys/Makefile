@@ -45,7 +45,7 @@ sys.a:		${OBJS}
 
 ${SYSOBJS}:	SYS.h
 #		@echo creating $*.o
-		@printf '#include "SYS.h"\nSYS($*)\n' | $(AS) ${ASFLAGS} - -c -o $*.o
+		@printf '#include "SYS.h"\nSYS($*)\n' | $(AS) ${ASFLAGS} -I${SRCDIR} - -c -o $*.o
 
 clean:
 		rm -f *~ *.o a.out sys.a

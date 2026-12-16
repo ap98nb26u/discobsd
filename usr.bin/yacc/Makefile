@@ -34,4 +34,4 @@ y3.o: y3.c dextern
 y4.o: y4.c dextern
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-yacc: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+yacc: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

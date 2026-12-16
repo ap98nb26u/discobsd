@@ -33,4 +33,4 @@ install:        all
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat6/
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-phantasia: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+phantasia: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

@@ -32,7 +32,7 @@ FONTS=		5x7.o 6x9.o digits20.o lucidasans9.o lucidasans15.o verdana7.o
 
 all:		${PROG}
 
-DEPS=		$(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a $(TOPSRC)/lib/libgpanel.a
+DEPS=		$(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a $(OBJTOP)/lib/libgpanel.a
 
 # Most programs need only libgpanel; the text demos also link fonts
 # compiled from share/examples/gpanel/fonts.

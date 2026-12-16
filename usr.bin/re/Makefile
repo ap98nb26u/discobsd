@@ -32,4 +32,4 @@ install:        all help.txt
 		cp -p help.txt ${DESTDIR}/usr/share/misc/re.help
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-re: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+re: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

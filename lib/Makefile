@@ -13,14 +13,14 @@ SUBDIR=	libc_aout \
 all:		$(SUBDIR)
 
 $(SUBDIR):	FRC
-		$(MAKE) -C $@
+		d=$@; ${SUBDIR_MAKE}
 
 FRC:
 
 install:
-		-for i in $(SUBDIR); do \
-			${MAKE} -C $$i DESTDIR=${DESTDIR} install; done
+		-for d in $(SUBDIR); do \
+			${SUBDIR_MAKE} DESTDIR=${DESTDIR} install; done
 
 clean:
 		rm -f a.out core *.s *.o *.a *~
-		-for i in $(SUBDIR); do $(MAKE) -C $$i clean; done
+		-for d in $(SUBDIR); do ${SUBDIR_MAKE} clean; done

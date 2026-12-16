@@ -31,7 +31,7 @@ all:    	../libvmf.a $(MAN)
 		$(RANLIB) ../libvmf_p.a
 
 $(MAN):         $(MANSRC)
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 install: 	all
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat3/

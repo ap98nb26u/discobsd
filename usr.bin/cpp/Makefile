@@ -66,4 +66,4 @@ test:
 		cmp tests/run13 tests/res13
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-cpp: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+cpp: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

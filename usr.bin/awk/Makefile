@@ -50,4 +50,4 @@ clean:
 		-rm -f *.o *.tmp awk.lx.c *.out *.elf *.dis y.tab.* awk.h proc proctab.c token.h awk
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-awk: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+awk: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

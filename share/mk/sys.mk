@@ -17,7 +17,17 @@ _TOPSRC:=	$(realpath ${TOPSRC})
 OBJTOP?=	${_TOPSRC}/obj/${MACHINE}
 OBJDIR:=	${OBJTOP}$(patsubst ${_TOPSRC}%,%,${SRCDIR})
 ifneq (${CURDIR},${SRCDIR})
-VPATH:=		${SRCDIR}
+# Look up only sources in SRCDIR: a general VPATH would also find
+# stale objects and archives left in the source tree by an in-place
+# build and link them - exactly the mix this is meant to prevent.
+SRC_SUFFIXES=	c h S s y l ex 1 2 3 4 5 6 7 8
+$(foreach s,${SRC_SUFFIXES},$(eval vpath %.$s ${SRCDIR}))
+# Sources reached through vpath are compiled by their full path, which
+# would put the build machine's directory into every __FILE__ (assert,
+# tcl's panics) and grow the binary. Keep it the bare file name, as an
+# in-place build has it. (-fmacro-prefix-map would do, but pic32's
+# gcc 4.8 lacks it.)
+%.o: CFLAGS += -Wno-builtin-macro-redefined -D__FILE__='"$(notdir $<)"'
 endif
 
 # Run make for subdirectory $$d - a shell variable of the calling loop -
@@ -159,7 +169,7 @@ AFLAGS=	${ASFLAGS}
 LDFLAGS=-N -nostartfiles -fno-dwarf2-cfi-asm \
 	${LDWARN} \
 	-T${TOPSRC}/lib/elf32-${MACHINE_ARCH}.ld \
-	${TOPSRC}/lib/crt0.o -L${TOPSRC}/lib
+	${OBJTOP}/lib/crt0.o -L${OBJTOP}/lib
 
 LIBS=	-lc
 LDLIBS=	${LIBS}

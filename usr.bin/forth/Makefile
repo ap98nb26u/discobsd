@@ -29,4 +29,4 @@ forth.o: forth.c io.h forth.h
 func.o: func.c io.h forth.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-forth: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+forth: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

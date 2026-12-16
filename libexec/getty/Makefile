@@ -27,4 +27,4 @@ init.o: gettytab.h
 subr.o: gettytab.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-getty: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+getty: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

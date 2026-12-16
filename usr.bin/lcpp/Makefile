@@ -46,4 +46,4 @@ test:
 		-diff ../cpp/tests/res10 tests/run10
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-lcpp: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+lcpp: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

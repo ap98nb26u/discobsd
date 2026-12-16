@@ -42,4 +42,4 @@ install:	all
 		chmod 666 ${DESTDIR}/usr/games/lib/cfscores
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-${PROG} cfscores: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+${PROG} cfscores: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

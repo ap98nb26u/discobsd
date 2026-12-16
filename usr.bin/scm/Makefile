@@ -34,4 +34,4 @@ expected:       scm $(TESTS)
                         ./scm -v $$i > tests/$$base.expected; done
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-scm: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+scm: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

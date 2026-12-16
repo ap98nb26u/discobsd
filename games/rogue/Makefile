@@ -62,4 +62,4 @@ install:        all
 #$(OBJS):        rogue.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-rogue: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+rogue: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

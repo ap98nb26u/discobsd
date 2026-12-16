@@ -9,7 +9,7 @@ include ${TOPSRC}/share/mk/sys.mk
 
 EXDIR=		/usr/share/examples/esp32
 PROG=		fptest nptest
-DEPS=		$(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+DEPS=		$(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a
 
 all:		${PROG}
 

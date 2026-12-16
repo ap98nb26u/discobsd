@@ -15,4 +15,4 @@ clean:
 		rm -f *.o virus.elf virus
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-virus: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+virus: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

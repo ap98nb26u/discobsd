@@ -34,4 +34,4 @@ install:        all
 $(OBJS):        hdr.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-adventure: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+adventure: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

@@ -29,4 +29,4 @@ install:        all
 		${INSTALL} renumber ${DESTDIR}/usr/bin/
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-basic renumber: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+basic renumber: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

@@ -103,4 +103,4 @@ FRC:
 # IF YOU PUT ANYTHING HERE IT WILL GO AWAY
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-tip: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+tip: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

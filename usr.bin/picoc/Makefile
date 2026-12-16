@@ -60,4 +60,4 @@ stdbool.o: cstdlib/stdbool.c interpreter.h platform.h
 unistd.o: cstdlib/unistd.c interpreter.h platform.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-$(TARGET): $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+$(TARGET): $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

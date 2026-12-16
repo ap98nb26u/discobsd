@@ -38,4 +38,4 @@ tags:           ${SRCS}
 # DO NOT PUT ANYTHING AFTER THIS LINE, IT WILL GO AWAY.
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-fold: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+fold: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

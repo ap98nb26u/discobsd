@@ -41,4 +41,4 @@ clean:
 	rm -f *.o *~ *.core *.bak *.dis emg ${MAN}
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-emg: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+emg: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

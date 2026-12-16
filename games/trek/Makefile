@@ -41,4 +41,4 @@ install:        all
 #$(OBJS):        trek.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-trek: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+trek: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

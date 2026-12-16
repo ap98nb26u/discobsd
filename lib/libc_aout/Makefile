@@ -1,17 +1,19 @@
 #
 # libc_aout - a.out libraries, built with a.out utilities
 #
+TOPSRC!=cd ../..; pwd
+include ${TOPSRC}/share/mk/sys.mk
 
 SUBDIR=	startup libc libm libcurses libtermlib \
 	libreadline libgpanel libwiznet
 
 all install:
-	-for dir in ${SUBDIR}; do \
-		${MAKE} -C $$dir ${MFLAGS} $@; \
+	-for d in ${SUBDIR}; do \
+		${SUBDIR_MAKE} $@; \
 	done
 
 clean:
 	rm -f *~ *.o *.a
-	for dir in ${SUBDIR}; do \
-		${MAKE} -C $$dir ${MFLAGS} clean; \
+	for d in ${SUBDIR}; do \
+		${SUBDIR_MAKE} clean; \
 	done

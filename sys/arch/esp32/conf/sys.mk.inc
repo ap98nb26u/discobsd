@@ -9,4 +9,4 @@
 LDFLAGS=-N -nostartfiles -fno-dwarf2-cfi-asm \
 	${LDWARN} \
 	-T${TOPSRC}/sys/arch/esp32/conf/elf32-esp32.ld \
-	${TOPSRC}/lib/crt0.o -L${TOPSRC}/lib
+	${OBJTOP}/lib/crt0.o -L${OBJTOP}/lib

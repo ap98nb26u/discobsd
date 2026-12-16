@@ -17,19 +17,19 @@ xtensa.a:	${ALL}
 		rm -rf tmp
 
 ${ALL}:	FRC
-	cd $@; ${MAKE} ${MFLAGS} DEFS="${DEFS}"
+	d=$@; ${SUBDIR_MAKE} DEFS="${DEFS}"
 
 FRC:
 
 tags:
-		for i in ${ALL}; do \
-			(cd $$i; ${MAKE} ${MFLAGS} TAGSFILE=../${TAGSFILE} tags); \
+		for d in ${ALL}; do \
+			${SUBDIR_MAKE} TAGSFILE=../${TAGSFILE} tags; \
 		done
 
 clean:
-		for i in ${ALL}; do (cd $$i; ${MAKE} ${MFLAGS} clean); done
+		for d in ${ALL}; do ${SUBDIR_MAKE} clean; done
 		rm -rf *.a tmp *~
 
 depend:
-		for i in ${ALL}; do \
-			(cd $$i; ${MAKE} ${MFLAGS} DEFS="${DEFS}" depend); done
+		for d in ${ALL}; do \
+			${SUBDIR_MAKE} DEFS="${DEFS}" depend; done

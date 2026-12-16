@@ -37,4 +37,4 @@ depend:
 		mkdep ${CFLAGS} ${SRCS}
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-find bigram code: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+find bigram code: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a
