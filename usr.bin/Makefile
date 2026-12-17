@@ -7,9 +7,11 @@ TOPSRC!=cd ..; pwd
 include ${TOPSRC}/share/mk/sys.mk
 
 # GBA-only: ekermit uses the link-cable UART's /dev/sio, mml the PSG
-# through /dev/psg, sixelshot reads the GBA frame buffer.
+# through /dev/psg, sixelshot reads the GBA frame buffer.  smlrc (Smaller C,
+# arm backend cgarm.c) is the compiler pass of the on-device cc; it emits
+# ARM-mode code, so it is not built for the Thumb-only Cortex-M ports.
 MDSUBDIR!=if [ x"${MACHINE}" = x"gba" ] ; then \
-		echo "lex ekermit mml sixelshot" ; \
+		echo "lex ekermit mml sixelshot smlrc" ; \
 	elif [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
 		echo "lex" ; \
 	elif [ x"${MACHINE_ARCH}" = x"mips" ] ; then \
