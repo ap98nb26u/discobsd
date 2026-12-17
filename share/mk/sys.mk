@@ -121,11 +121,11 @@ GCCPREFIX!=if [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
 	fi
 
 CC!=	if [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
-		echo "${GCCPREFIX}-gcc -mcpu=cortex-m4 -mabi=aapcs -mlittle-endian -mthumb -mfloat-abi=soft -nostdinc -I${TOPSRC}/include ${INCLUDES}" ; \
+		echo "${GCCPREFIX}-gcc -mcpu=cortex-m4 -mabi=aapcs -mlittle-endian -mthumb -mfloat-abi=soft -nostdinc -I${OBJTOP}/include -I${TOPSRC}/include ${INCLUDES}" ; \
 	elif [ x"${MACHINE_ARCH}" = x"mips" ] ; then \
-		echo "${GCCPREFIX}-gcc -mips32r2 -EL -msoft-float -nostdinc -I${TOPSRC}/include ${INCLUDES}" ; \
+		echo "${GCCPREFIX}-gcc -mips32r2 -EL -msoft-float -nostdinc -I${OBJTOP}/include -I${TOPSRC}/include ${INCLUDES}" ; \
 	elif [ x"${MACHINE_ARCH}" = x"xtensa" ] ; then \
-		echo "${GCCPREFIX}-gcc -std=gnu17 -mabi=windowed -mtext-section-literals -nostdinc -I${TOPSRC}/include ${INCLUDES}" ; \
+		echo "${GCCPREFIX}-gcc -std=gnu17 -mabi=windowed -mtext-section-literals -nostdinc -I${OBJTOP}/include -I${TOPSRC}/include ${INCLUDES}" ; \
 	else \
 		echo "/does/not/exist" ; \
 	fi

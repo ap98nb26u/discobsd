@@ -159,7 +159,7 @@ cleanall:	cleantools clean cleankernel
 
 symlinks:
 		rm -f include/machine
-		ln -s $(MACHINE) include/machine
+		${MAKE} -C include machine-link
 
 # Generic installfs (dd a full-disk image to the SD card). A port without a
 # full-disk image overrides installfs in its conf/Makefile.inc and sets
