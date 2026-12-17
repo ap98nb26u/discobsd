@@ -13,6 +13,11 @@ MANSRC		= warp.man
 PRIVATE         = warp.doc smap.0 smap.1 smap.2 smap.3 smap.4 smap.5 smap.6 smap.7
 PRIVLIB         = ${DESTDIR}/usr/games/lib/warp
 
+# Map sources, documentation and news live in the source directory.
+vpath smp.% ${SRCDIR}
+vpath warp.doc ${SRCDIR}
+vpath warp.man ${SRCDIR}
+
 all:            warp $(MAN) $(PRIVATE)
 
 warp:           ${OBJS}
@@ -22,26 +27,26 @@ warp:           ${OBJS}
 		${ELF2AOUT} warp.elf $@ && rm warp.elf
 
 smap.0:         smp.0 sm
-		./sm <smp.0 >smap.0
+		./sm <$< >$@
 smap.1:         smp.1 sm
-		./sm <smp.1 >smap.1
+		./sm <$< >$@
 smap.2:         smp.2 sm
-		./sm <smp.2 >smap.2
+		./sm <$< >$@
 smap.3:         smp.3 sm
-		./sm <smp.3 >smap.3
+		./sm <$< >$@
 smap.4:         smp.4 sm
-		./sm <smp.4 >smap.4
+		./sm <$< >$@
 smap.5:         smp.5 sm
-		./sm <smp.5 >smap.5
+		./sm <$< >$@
 smap.6:         smp.6 sm
-		./sm <smp.6 >smap.6
+		./sm <$< >$@
 smap.7:         smp.7 sm
-		./sm <smp.7 >smap.7
+		./sm <$< >$@
 sm:             sm.c
-		${HOST_CC} -O -Wall sm.c -o sm
+		${HOST_CC} -O -Wall $< -o $@
 
 ${MAN}:         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.elf ${MAN} warp *.elf *.dis tags *~ smap.* sm
@@ -50,9 +55,9 @@ install:        warp $(PRIVATE)
 		${INSTALL} warp ${DESTDIR}/usr/games/
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat6/
 		mkdir -p $(PRIVLIB)
-		cp $(PRIVATE) $(PRIVLIB)
+		cp $(filter-out warp,$^) $(PRIVLIB)
 		cp /dev/null $(PRIVLIB)/save.blurfl
-		[ -f $(PRIVLIB)/warp.news ] || cp warp.news $(PRIVLIB)
+		[ -f $(PRIVLIB)/warp.news ] || cp ${SRCDIR}/warp.news $(PRIVLIB)
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
 warp: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

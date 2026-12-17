@@ -21,14 +21,14 @@ boggle:         ${OBJS}
 		$(SIZE) $@.elf
 		$(ELF2AOUT) $@.elf $@ && rm $@.elf
 
-bogdict:        comp sfile
-		sed -f sfile ${TOPSRC}/share/dict/words | uniq | ./comp > bogdict
+bogdict:        comp ${SRCDIR}/sfile
+		sed -f ${SRCDIR}/sfile ${TOPSRC}/share/dict/words | uniq | ./comp > bogdict
 
 comp:           comp.c
-		${HOST_CC} -O comp.c -o comp
+		${HOST_CC} -O $< -o $@
 
 ${MAN}:         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.dis core boggle comp bogdict

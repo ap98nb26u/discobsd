@@ -29,7 +29,7 @@ trek:           ${OBJS}
 		${ELF2AOUT} trek.elf $@ && rm trek.elf
 
 ${MAN}:         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf ${MAN} trek *.elf *.dis tags *~

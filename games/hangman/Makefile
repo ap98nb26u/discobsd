@@ -18,7 +18,7 @@ hangman:       $(OBJS)
 		$(ELF2AOUT) $@.elf $@ && rm $@.elf
 
 ${MAN}:		${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o core hangman *.0 *.dis

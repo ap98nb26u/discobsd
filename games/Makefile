@@ -15,14 +15,14 @@ SUBDIR          = adventure atc backgammon battlestar boggle btlgammon \
 all:            $(SUBDIR)
 
 $(SUBDIR):      FRC
-		$(MAKE) -C $@ $(MFLAGS)
+		d=$@; ${SUBDIR_MAKE}
 
 FRC:
 
 install:
-		-for i in $(SUBDIR); do \
-			${MAKE} -C $$i $(MFLAGS) DESTDIR=$(DESTDIR) install; done
+		-for d in $(SUBDIR); do \
+			${SUBDIR_MAKE} DESTDIR=$(DESTDIR) install; done
 
 clean:
 		rm -f a.out core *.s *.o *.dis *.elf
-		-for i in $(SUBDIR); do ${MAKE} -C $$i $(MFLAGS) clean; done
+		-for d in $(SUBDIR); do ${SUBDIR_MAKE} clean; done

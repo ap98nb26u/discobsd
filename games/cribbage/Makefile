@@ -25,11 +25,11 @@ cribbage:       ${OBJS}
 		$(SIZE) $@.elf
 		$(ELF2AOUT) $@.elf $@ && rm $@.elf
 
-crib.instr:     cribbage.n macro
-		nroff cribbage.n > $@
+crib.instr:     ${SRCDIR}/cribbage.n ${SRCDIR}/macro
+		cd ${SRCDIR} && nroff cribbage.n > ${CURDIR}/$@
 
 ${MAN}:         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o core cribbage ${MAN} *.dis crib.instr

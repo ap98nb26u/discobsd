@@ -31,7 +31,7 @@ teachgammon:    $(TOBJS)
 		$(ELF2AOUT) teachgammon.elf $@ && rm teachgammon.elf
 
 $(MAN):         $(MANSRC)
-		$(MANROFF) $(MANSRC) > $@
+		$(MANROFF) $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf $(MAN) backgammon teachgammon *.elf *.dis tags *~

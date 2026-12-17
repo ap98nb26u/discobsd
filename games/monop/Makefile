@@ -23,13 +23,15 @@ monop:          $(OBJS)
 		$(ELF2AOUT) monop.elf $@ && rm monop.elf
 
 initdeck:       initdeck.c deck.h
-		${HOST_CC} -o initdeck initdeck.c
+		${HOST_CC} -o $@ $<
 
+# Prebuilt and kept in the source directory.
+vpath cards.pck ${SRCDIR}
 cards.pck:      #initdeck cards.inp
 		./initdeck
 
 $(MAN):         $(MANSRC)
-		$(MANROFF) $(MANSRC) > $@
+		$(MANROFF) $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf $(MAN) monop initdeck *.elf *.dis tags *~
@@ -37,7 +39,7 @@ clean:
 install:        all
 		${INSTALL} monop ${DESTDIR}/usr/games/
 		cp $(MAN) $(DESTDIR)/usr/share/man/cat6/
-		cp cards.pck $(DESTDIR)/usr/games/lib/
+		cp ${SRCDIR}/cards.pck $(DESTDIR)/usr/games/lib/
 ###
 cards.o: cards.c extern.h monop.h deck.h
 execute.o: execute.c extern.h monop.h deck.h

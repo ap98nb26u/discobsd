@@ -21,7 +21,7 @@ mille:          $(OBJS)
 		$(ELF2AOUT) $@.elf $@ && rm $@.elf
 
 ${MAN}:		${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o core mille *.0 *.dis

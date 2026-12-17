@@ -27,7 +27,7 @@ robots:         $(OBJS)
 		$(ELF2AOUT) $@.elf $@ && rm $@.elf
 
 ${MAN}:		${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o core robots *.0 *.dis

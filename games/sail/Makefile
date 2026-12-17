@@ -24,7 +24,7 @@ sail:           ${OBJS}
 		${ELF2AOUT} sail.elf $@ && rm sail.elf
 
 ${MAN}:         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf ${MAN} sail *.elf *.dis tags *~
