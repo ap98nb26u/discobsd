@@ -12,14 +12,14 @@ SUBDIR=	chown fdisk fsck init mkfs mknod mount \
 all:	${SUBDIR}
 
 ${SUBDIR}: FRC
-	cd $@; ${MAKE} ${MFLAGS} all
+	d=$@; ${SUBDIR_MAKE} all
 
 FRC:
 
 install: FRC
-	-for i in ${SUBDIR}; do \
-		(cd $$i; ${MAKE} ${MFLAGS} DESTDIR=${DESTDIR} install); done
+	-for d in ${SUBDIR}; do \
+		${SUBDIR_MAKE} DESTDIR=${DESTDIR} install; done
 
 clean:
-	for i in ${SUBDIR}; do (cd $$i; ${MAKE} ${MFLAGS} clean); done
+	for d in ${SUBDIR}; do ${SUBDIR_MAKE} clean; done
 	rm -f *~

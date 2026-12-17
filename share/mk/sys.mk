@@ -20,14 +20,17 @@ ifneq (${CURDIR},${SRCDIR})
 # Look up only sources in SRCDIR: a general VPATH would also find
 # stale objects and archives left in the source tree by an in-place
 # build and link them - exactly the mix this is meant to prevent.
-SRC_SUFFIXES=	c h S s y l ex 1 2 3 4 5 6 7 8
+SRC_SUFFIXES=	c h S s y l ex 1 2 3 4 5 6 7 8 9
 $(foreach s,${SRC_SUFFIXES},$(eval vpath %.$s ${SRCDIR}))
+# Some Makefiles list themselves as a prerequisite (cron, tip).
+vpath Makefile ${SRCDIR}
 # Sources reached through vpath are compiled by their full path, which
 # would put the build machine's directory into every __FILE__ (assert,
 # tcl's panics) and grow the binary. Keep it the bare file name, as an
 # in-place build has it. (-fmacro-prefix-map would do, but pic32's
 # gcc 4.8 lacks it.)
-%.o: CFLAGS += -Wno-builtin-macro-redefined -D__FILE__='"$(notdir $<)"'
+# -I${SRCDIR} stands in for the -I. a Makefile meant for its sources.
+%.o: CFLAGS += -I${SRCDIR} -Wno-builtin-macro-redefined -D__FILE__='"$(notdir $<)"'
 endif
 
 # Run make for subdirectory $$d - a shell variable of the calling loop -

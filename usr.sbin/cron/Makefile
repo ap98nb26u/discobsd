@@ -96,9 +96,9 @@ crontab:	$(CRONTAB_OBJ)
 install:	all
 	${INSTALL} cron ${DESTSBIN}/
 	${INSTALL} crontab ${DESTBIN}/
-	sh putman.sh crontab.1 $(DESTMAN)
-	sh putman.sh cron.8    $(DESTMAN)
-	sh putman.sh crontab.5 $(DESTMAN)
+	cd ${SRCDIR} && sh putman.sh crontab.1 $(DESTMAN)
+	cd ${SRCDIR} && sh putman.sh cron.8    $(DESTMAN)
+	cd ${SRCDIR} && sh putman.sh crontab.5 $(DESTMAN)
 
 clean:
 	rm -f *.o cron crontab a.out core tags *~ *.elf *.dis
