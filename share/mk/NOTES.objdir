@@ -1,0 +1,235 @@
+Per-MACHINE object directories: obj/${MACHINE}
+===============================================
+
+Scope: why and how the userland, the libraries and share build in
+obj/${MACHINE}/<path relative to the source tree> instead of next to
+their sources, what guards that, and what was learned on the way.
+share/mk/sys.mk holds the mechanism; this file is a map, not a spec.
+
+
+1. GOALS
+--------
+
+In order:
+
+1. Contain the damage of mistakes that mix objects of different
+   ports.  Building stm32, pic32, gba and esp32 in one tree used to
+   leave each port's *.o, lib/libc.a and include/machine where the
+   next port would link or include them.
+2. Then let several MACHINEs build at the same time.
+
+A guard against mixed objects was required from the start, and it
+must not stand in the way of goal 2.  The first guard recorded, per
+directory, the MACHINE of the objects built there (.machine).  Once
+every build product had moved to obj/${MACHINE}, it was replaced by a
+guard that forbids building in the source tree at all (section 4).
+
+
+2. WHAT USED TO MIX
+-------------------
+
+Never mixed: the kernels (sys/arch/*/compile/<CONFIG>), DESTDIR
+(distrib/obj/destdir.${MACHINE}), the root images and manifests
+(distrib/${MACHINE}/), and tools/ (host programs, shared on purpose).
+
+Mixed, and now in obj/${MACHINE}:
+
+- objects, *.d files and binaries of the userland and the libraries
+  (about 310 Makefiles);
+- lib/crt0.o and lib/libc.a, named directly by over 200 Makefiles;
+- the include/machine symbolic link;
+- share/examples/{esp32,gba}.  share/examples' install copies the
+  directory as it is, so every port's DESTDIR carried the example
+  binaries, objects and *.d files another port had left there (gba's
+  tetris in esp32's DESTDIR, for instance).  The images list their
+  files in a manifest, so no image was affected;
+- lib/libtermlib/termcap/termcap.full: the same for every port, but
+  written into the source tree on every build.
+
+
+3. MECHANISM
+------------
+
+GNU make has no automatic chdir to an object directory (bmake does),
+so the caller descends into it:
+
+    make -C <objdir> -f <srcdir>/Makefile TOPSRC=<top of the tree>
+
+share/mk/sys.mk:
+
+    SRCDIR:=   $(realpath $(dir $(firstword $(MAKEFILE_LIST))))
+    _TOPSRC:=  $(realpath ${TOPSRC})
+    OBJTOP?=   ${_TOPSRC}/obj/${MACHINE}
+    OBJDIR:=   ${OBJTOP}$(patsubst ${_TOPSRC}%,%,${SRCDIR})
+    ifneq (${CURDIR},${SRCDIR})
+    SRC_SUFFIXES= c h S s y l ex 1 2 3 4 5 6 7 8 9
+    $(foreach s,${SRC_SUFFIXES},$(eval vpath %.$s ${SRCDIR}))
+    vpath Makefile ${SRCDIR}
+    %.o: CFLAGS += -I. -I${SRCDIR} -Wno-builtin-macro-redefined \
+                   -D__FILE__='"$(notdir $<)"'
+    endif
+    SUBDIR_MAKE= mkdir -p ${OBJDIR}/$$d && \
+                 ${MAKE} -C ${OBJDIR}/$$d -f ${SRCDIR}/$$d/Makefile \
+                     TOPSRC=${_TOPSRC}
+
+- A directory descends with "d=<dir>; ${SUBDIR_MAKE} [target]" or
+  "for d in ...; do ${SUBDIR_MAKE} ... || exit 1; done".
+- TOPSRC on the command line beats each Makefile's own
+  "TOPSRC!=cd ../..; pwd" (which would point into obj/ there) and
+  reaches every make below through MAKEFLAGS, so the first lines of
+  the Makefiles did not change.
+- No general VPATH: it would also find stale objects and archives in
+  the source tree and link them.  vpath looks up source suffixes only.
+  .0 (formatted manual pages) is a generated suffix and is left out.
+- -I. finds headers generated in the object directory (y.tab.h,
+  awk.h, ...); -I${SRCDIR} stands in for the -I. the Makefiles meant
+  for their sources.
+- Sources found through vpath are compiled by their full path, which
+  changes __FILE__ and so the binaries.  pic32's gcc 4.8.1 lacks
+  -fmacro-prefix-map, so __FILE__ is redefined to the bare file name.
+- CC searches -I${OBJTOP}/include before -I${TOPSRC}/include;
+  ${OBJTOP}/include/machine points at include/${MACHINE} (made by
+  include/Makefile's machine-link, run by the top-level symlinks).
+- LDFLAGS link ${OBJTOP}/lib/crt0.o with -L${OBJTOP}/lib.
+- A port's examples build through the top-level Makefile's
+  EXAMPLES_MAKE in ${OBJTOP}/share/examples/${MACHINE}; the esp32 and
+  gba image rules use it.
+- Recipes that named a source file use $<, $^ or ${SRCDIR}/ instead.
+  Prebuilt data kept in the source tree (adventure.dat, fortunes.dat,
+  cards.pck) get a vpath of their own, so make does not try to rebuild
+  them by running a target binary on the host.
+
+
+4. THE GUARD
+------------
+
+In share/mk/sys.mk:
+
+- Below the top of share, lib, bin, sbin, libexec, usr.bin, usr.sbin
+  and games, a build in the source tree stops, naming the make that
+  builds it from its parent instead (e.g. "make -C bin ls").
+- A build in an object directory stops while its source directory
+  holds *.o or *.a, left by an earlier build in the source tree: the
+  files generated with them (y.tab.h, grammar.c, ...) would be found
+  through vpath, or by "..." includes, ahead of the ones generated in
+  the object directory.
+- "make clean" is always allowed, so that such leftovers can go.
+
+The top directories themselves, etc and include still run in the
+source tree, but build nothing there.
+
+
+5. HOW IT WAS DONE
+------------------
+
+On branch objdir, from esp32 3c614187:
+
+    c7ebe667  sys.mk plumbing and the first (.machine) guard
+    50e94836  lib
+    bbbfa9ae  include/machine in ${OBJTOP}/include
+    eb613065  bin, sbin, libexec, usr.sbin
+    add9a609  games
+    7a4c189e  gba smlrc (cherry-pick of master b3716226)
+    72ec122d  usr.bin
+    4eb71626  share
+    dda6598c  termcap
+    2cb5c761  the port examples
+    afdf8dee  the guard of section 4; clean removes ${OBJTOP};
+              the build and install loops stop at the first failure
+
+Each step was checked by building "make distribution" for all four
+ports and comparing DESTDIR with builds made before the branch
+(diff -rq, and *.a member by member).  The only differences are gba's
+/usr/libexec/smlrc (from the cherry-pick) and the other ports' example
+files that no longer leak into DESTDIR (section 2).
+
+The top-level build and install loops, and the install loops of the
+directories that only descend (which had a leading "-"), carried on
+past a failing directory and still ended with status 0, with files
+missing from DESTDIR.  They now stop with "|| exit 1".
+
+
+6. PITFALLS MET ON THE WAY
+--------------------------
+
+- Stale *.d files regenerate files in the source tree.  Built in an
+  object directory while an old in-tree grammar.c still existed, a
+  *.d file records "<SRCDIR>/grammar.c".  Once that file is removed,
+  make treats the path as a target and runs yacc into the source tree
+  (seen in games/atc, bin/expr and usr.bin/re).  The per-directory
+  cleans leave *.d files, so the top-level clean removes ${OBJTOP},
+  and the guard stops builds next to in-tree objects.
+- "..." includes search the directory of the .c first, so a stale
+  in-tree y.tab.h wins over the one in the object directory.
+- A relative VPATH breaks lookups from the object directory: picoc's
+  "VPATH = cstdlib platform" hid platform/*.c; it is now ${SRCDIR}/...
+- A Makefile that runs "${MAKE} target" on itself needs
+  "-f ${SRCDIR}/Makefile".
+- Scripts that read files relative to the current directory: termcap's
+  reorder reads termcap.local, so the rule sed-s in the full path.
+
+
+7. PARALLEL BUILDS
+------------------
+
+With obj/ and the four DESTDIRs removed, "make distribution" for
+esp32, stm32, pic32 and gba ran at the same time (2026-12-18):
+
+- all four succeeded, each DESTDIR the same as when built alone, and
+  nothing appeared in the source tree;
+- 7m17s for the four together, about 18 minutes one after another.
+
+tools/ is shared: every build runs "make -C tools install", so the
+four builds enter tools/ together.  That was harmless here, as the
+tools were already built and only installed again.  In a fresh tree,
+or after changing the tools' sources, run "make tools" once before
+starting builds in parallel.
+
+make -j within one port has not been tried.
+
+
+8. LEFT AS THEY ARE, AND WHAT IS NEXT
+-------------------------------------
+
+- usr.bin/as/arm-dev (asarm, ldarm, and rt's crt0.o and libc.a) is
+  still built in the source tree by gba's image rule.  It is a host
+  side development harness of the gba port that does not use sys.mk,
+  and no other port builds it, so nothing can mix there.
+- include/.gitignore keeps "machine": building a commit from before
+  the object directories makes the in-tree link again.
+- A tree last built before the object directories needs its in-tree
+  build products removed once:
+      git clean -fdX -- share lib bin sbin libexec usr.bin usr.sbin games
+      find . -name .machine -delete
+      rm -rf obj
+- Next: make tools/ safe for parallel builds (a lock, or building the
+  tools first), and try make -j.
+
+
+9. BACKGROUND: HOW OTHERS DO IT (surveyed 2026-12-12)
+-----------------------------------------------------
+
+RetroBSD (master e7a6580, 2026-10-27):
+
+- GNU make, one architecture (mips, pic32), MACHINE fixed in
+  target.mk; compiles with clang and ld.lld since 2025-02.
+- No object directories: objects sit next to their sources, and
+  DESTDIR is the tree itself (bin/, sbin/, ...).
+- Its lib/ is the exception: lib/Makefile and lib/libc/Makefile build
+  sources of src/ through "vpath %.c $(TOPSRC)/src/...", producing a
+  second set of objects (host -m32 -DCROSS tools and target
+  libraries) from the same sources.
+- make -j works (a95be95, 2026-08).
+
+NetBSD (-current):
+
+- bmake changes to the object directory by itself at startup
+  (usr.bin/make/main.c, Main_SetObjdir): it tries
+  MAKEOBJDIRPREFIX${.CURDIR}, MAKEOBJDIR, obj.${MACHINE}-${MACHINE_ARCH},
+  obj.${MACHINE}, obj and /usr/obj${.CURDIR} in turn.
+- Sources are in .CURDIR, output in .OBJDIR, and .PATH finds the
+  sources, so a Makefile need not know where its output goes.
+- "make obj" (share/mk/bsd.obj.mk) creates the object directories;
+  OBJMACHINE names them obj.${MACHINE}.
+- build.sh wraps the toolchain build, nbmake, MAKEOBJDIR, DESTDIR and
+  RELEASEDIR.  DiscoBSD needed only the separate output directories.
