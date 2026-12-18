@@ -13,4 +13,4 @@ clean:
 
 install:
 	${INSTALL} -d ${DESTDIR}/usr/share/examples
-	(cd ${SRCDIR} && tar cf - --exclude=.machine .) | (cd ${DESTDIR}/usr/share/examples && tar xpf -)
+	(cd ${SRCDIR} && tar cf - .) | (cd ${DESTDIR}/usr/share/examples && tar xpf -)

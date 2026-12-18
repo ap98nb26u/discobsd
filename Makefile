@@ -82,9 +82,9 @@ build:		symlinks tools
 		$(MAKE) -C etc DESTDIR=${DESTDIR} distrib-dirs
 		$(MAKE) -C include includes
 		for dir in ${SUBDIR} ; do \
-			${MAKE} -C $$dir ; done
+			${MAKE} -C $$dir || exit 1; done
 		for dir in ${SUBDIR} ; do \
-			${MAKE} -C $$dir DESTDIR=${DESTDIR} install ; done
+			${MAKE} -C $$dir DESTDIR=${DESTDIR} install || exit 1; done
 
 distribution:	build
 		${MAKE} -C etc MACHINE=${MACHINE} DESTDIR=${DESTDIR} LOCALTIME=${LOCALTIME} distribution
@@ -143,11 +143,12 @@ endif
 release:
 		${MAKE} -C etc MACHINE=${MACHINE} RELEASEDIR=${RELEASEDIR} release
 
+# Every object of the SUBDIRs is in ${OBJTOP}, together with the
+# include/machine link; "make clean" in one of them leaves its *.d.
 clean:
 		rm -f *~
 		rm -f include/machine
-		for dir in ${SUBDIR} ; do \
-			$(MAKE) -C $$dir -k clean; done
+		rm -rf ${OBJTOP}
 
 cleantools:
 		${MAKE} -C tools clean

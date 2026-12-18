@@ -26,8 +26,8 @@ ${SUBDIR}: FRC
 FRC:
 
 install: FRC
-	-for d in ${SUBDIR}; do \
-		${SUBDIR_MAKE} DESTDIR=${DESTDIR} install; done
+	for d in ${SUBDIR}; do \
+		${SUBDIR_MAKE} DESTDIR=${DESTDIR} install || exit 1; done
 
 clean:
 	/bin/rm -f a.out core *.s *.o *.dis *.elf *~ errs

@@ -41,23 +41,26 @@ endif
 SUBDIR_MAKE=	mkdir -p ${OBJDIR}/$$d && \
 		${MAKE} -C ${OBJDIR}/$$d -f ${SRCDIR}/$$d/Makefile TOPSRC=${_TOPSRC}
 
-# --- Mixed-MACHINE guard ----------------------------------------------------
-# A directory that still builds in the source tree records in .machine the
-# MACHINE its objects (*.o, *.a) were built for. Stop when objects are
-# there for another MACHINE - or for an unknown one, built before this
-# guard existed - rather than link them into the wrong port. "make clean"
-# is always allowed and forgets the record. Object directories need no
-# guard: their path already names the MACHINE, which is also what lets
-# several MACHINEs build at the same time.
-ifeq (${CURDIR},${SRCDIR})
+# --- Build-location guard ---------------------------------------------------
+# Below the top of share, lib, bin, sbin, libexec, usr.bin, usr.sbin and
+# games every directory builds in its object directory, whose path names
+# the MACHINE: that is what keeps two ports' objects apart and lets them
+# build at the same time. So stop a build in such a directory of the
+# source tree, and stop one in an object directory whose source directory
+# still holds objects of an earlier build in the source tree, for the
+# files generated with them (y.tab.h, grammar.c, ...) would be found
+# through vpath ahead of the ones generated here. "make clean" is always
+# allowed, so that it can take such objects away.
 _GUARD_ONLYCLEAN:= $(if ${MAKECMDGOALS},$(if $(filter-out clean,${MAKECMDGOALS}),,yes))
-_GUARD_STAMP:=	$(strip $(file <.machine))
-ifeq (${_GUARD_ONLYCLEAN},yes)
-$(shell rm -f .machine)
-else ifeq ($(wildcard *.o *.a),)
-$(file >.machine,${MACHINE})
-else ifneq (${_GUARD_STAMP},${MACHINE})
-$(error ${CURDIR} holds objects built for $(or ${_GUARD_STAMP},an unknown MACHINE), not ${MACHINE}: run "make MACHINE=$(or ${_GUARD_STAMP},<that machine>) clean" first)
+_OBJSUBTREES=	share lib bin sbin libexec usr.bin usr.sbin games
+_RELDIR:=	$(patsubst ${_TOPSRC}/%,%,${SRCDIR})
+ifneq (${_GUARD_ONLYCLEAN},yes)
+ifeq (${CURDIR},${SRCDIR})
+ifneq ($(filter $(addsuffix /%,${_OBJSUBTREES}),${_RELDIR}),)
+$(error ${_RELDIR} builds in ${OBJDIR}, not in the source tree: run "make -C ${_TOPSRC}/$(patsubst %/,%,$(dir ${_RELDIR})) $(notdir ${_RELDIR})" instead)
+endif
+else ifneq ($(wildcard ${SRCDIR}/*.o ${SRCDIR}/*.a),)
+$(error ${SRCDIR} holds objects built in the source tree: run "make -C ${SRCDIR} clean" first)
 endif
 endif
 

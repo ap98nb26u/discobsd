@@ -25,7 +25,7 @@ LCDIRS=	cat1 cat2 cat3 cat4 cat5 cat6 cat7 cat8 cat9
 
 all:
 	for d in ${DIRS}; do \
-		${SUBDIR_MAKE}; \
+		${SUBDIR_MAKE} || exit 1; \
 	done
 
 whatis.db:
@@ -41,7 +41,7 @@ whatis.db:
 
 install: FRC
 	for d in ${DIRS}; do \
-		${SUBDIR_MAKE} install; \
+		${SUBDIR_MAKE} install || exit 1; \
 	done
 	${MAKE} -f ${SRCDIR}/Makefile whatis.db
 	cp whatis.db ${DESTDIR}/usr/share/man/whatis

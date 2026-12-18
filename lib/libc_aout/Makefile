@@ -8,8 +8,8 @@ SUBDIR=	startup libc libm libcurses libtermlib \
 	libreadline libgpanel libwiznet
 
 all install:
-	-for d in ${SUBDIR}; do \
-		${SUBDIR_MAKE} $@; \
+	for d in ${SUBDIR}; do \
+		${SUBDIR_MAKE} $@ || exit 1; \
 	done
 
 clean:
