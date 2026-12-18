@@ -21,7 +21,7 @@ distrib/esp32/_manifest: distrib/base/mi distrib/esp32/md.esp32
 
 ${FSIMG}: distrib/esp32/_manifest
 	rm -f $@
-	$(MAKE) -C ${TOPSRC}/share/examples/esp32 DESTDIR=${DESTDIR} install
+	${EXAMPLES_MAKE} DESTDIR=${DESTDIR} install
 	$(FSUTIL) --new --size=`expr $(FS_MBYTES) \* 1024` \
 	    --manifest=distrib/esp32/_manifest $@ ${DESTDIR}
 
@@ -29,7 +29,7 @@ ${FSIMG}: distrib/esp32/_manifest
 #   make MACHINE=esp32 SDCARD=/dev/sdX installfs
 installfs: distrib/esp32/_manifest
 	@[ -n "${SDCARD}" ] || (echo "SDCARD not defined." && exit 1)
-	$(MAKE) -C ${TOPSRC}/share/examples/esp32 DESTDIR=${DESTDIR} install
+	${EXAMPLES_MAKE} DESTDIR=${DESTDIR} install
 	sudo sfdisk --part-type ${SDCARD} 2 b7
 	sudo sfdisk --part-type ${SDCARD} 3 b8
 	sudo $(FSUTIL) --new --partition=2 \

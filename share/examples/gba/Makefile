@@ -9,8 +9,10 @@
 # /usr/share/examples/gba.  But the GBA's native cc cannot build gpanel
 # programs yet (it has no a.out libgpanel).  So this Makefile also
 # cross-builds those programs with the tree toolchain and installs the
-# a.out binaries next to their sources.  hello.c and ctest.c are left as
-# source only: they are meant to be compiled on the device (`cc hello.c`).
+# a.out binaries next to their sources; it runs in its object directory
+# (EXAMPLES_MAKE in the top-level Makefile).  hello.c and ctest.c are
+# left as source only: they are meant to be compiled on the device
+# (`cc hello.c`).
 # selfhost/ gets selfhost.sh plus copies of the compiler's own sources
 # (usr.bin/smlrc/smlrc.c and cgarm.c), so smlrc can be rebuilt on the device.
 # The GBA FSIMG rule (sys/arch/gba/conf/Makefile.inc) runs `make install`
@@ -96,7 +98,7 @@ sigrestart:	sigrestart.o ${DEPS}
 		${CC} ${CFLAGS} ${LDFLAGS} -o $@.elf sigrestart.o -lc
 		${ELF2AOUT} $@.elf $@ && rm -f $@.elf
 
-%.o:		../gpanel/fonts/%.c
+%.o:		${SRCDIR}/../gpanel/fonts/%.c
 		${CC} ${CFLAGS} -c -o $@ $<
 
 clean:
@@ -106,12 +108,12 @@ install:	all
 		mkdir -p ${DESTDIR}${EXDIR}
 		for p in ${PROG}; do \
 			${INSTALL} $$p ${DESTDIR}${EXDIR}/$$p; \
-			cp $$p.c ${DESTDIR}${EXDIR}/$$p.c; \
+			cp ${SRCDIR}/$$p.c ${DESTDIR}${EXDIR}/$$p.c; \
 		done
 		for s in ${SRCONLY} ${SOUNDS} Makefile; do \
-			cp $$s ${DESTDIR}${EXDIR}/$$s; \
+			cp ${SRCDIR}/$$s ${DESTDIR}${EXDIR}/$$s; \
 		done
 		mkdir -p ${DESTDIR}${EXDIR}/selfhost
-		${INSTALL} -m 755 selfhost/selfhost.sh ${DESTDIR}${EXDIR}/selfhost/selfhost.sh
+		${INSTALL} -m 755 ${SRCDIR}/selfhost/selfhost.sh ${DESTDIR}${EXDIR}/selfhost/selfhost.sh
 		cp ${TOPSRC}/usr.bin/smlrc/smlrc.c ${TOPSRC}/usr.bin/smlrc/cgarm.c \
 			${DESTDIR}${EXDIR}/selfhost/

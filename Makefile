@@ -62,6 +62,14 @@ DEFS		=
 
 FSUTIL=		${TOPSRC}/tools/bin/fsutil
 
+# Where share/mk/sys.mk puts this MACHINE's objects. EXAMPLES_MAKE runs a
+# make in the object directory of the port's examples (share/examples/
+# ${MACHINE}), which its image rules build and install.
+OBJTOP?=	${TOPSRC}/obj/${MACHINE}
+EXAMPLES_MAKE=	mkdir -p ${OBJTOP}/share/examples/${MACHINE} && \
+		${MAKE} -C ${OBJTOP}/share/examples/${MACHINE} \
+		    -f ${TOPSRC}/share/examples/${MACHINE}/Makefile TOPSRC=${TOPSRC}
+
 -include Makefile.user
 
 SUBDIR=		share lib bin sbin libexec usr.bin usr.sbin games

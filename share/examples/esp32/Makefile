@@ -1,7 +1,8 @@
 # ESP32 examples: test programs, cross-built with the tree toolchain
 # and installed as a.out next to their sources in
-# /usr/share/examples/esp32.  fptest checks that each process keeps
-# its own FPU state.  The esp32 FSIMG and installfs rules
+# /usr/share/examples/esp32.  This Makefile runs in its object
+# directory (EXAMPLES_MAKE in the top-level Makefile).  fptest checks
+# that each process keeps its own FPU state.  The esp32 FSIMG and installfs rules
 # (sys/arch/esp32/conf/Makefile.inc) run `make install` here, and
 # distrib/esp32/mi.esp32 lists what goes into the image.
 TOPSRC!=cd ../../..; pwd
@@ -25,9 +26,9 @@ install:	all
 		mkdir -p ${DESTDIR}${EXDIR}
 		for p in ${PROG}; do \
 			${INSTALL} $$p ${DESTDIR}${EXDIR}/$$p; \
-			cp $$p.c ${DESTDIR}${EXDIR}/$$p.c; \
+			cp ${SRCDIR}/$$p.c ${DESTDIR}${EXDIR}/$$p.c; \
 		done
-		cp Makefile ${DESTDIR}${EXDIR}/Makefile
+		cp ${SRCDIR}/Makefile ${DESTDIR}${EXDIR}/Makefile
 
 clean:
 		rm -f ${PROG} *.o *.d *.elf
