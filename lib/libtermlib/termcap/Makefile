@@ -12,19 +12,23 @@
 TOPSRC!=cd ../../..; pwd
 include ${TOPSRC}/share/mk/sys.mk
 
-termcap.full: reorder termcap.src
-	ex - termcap.src < reorder
+# reorder reads termcap.local and writes termcap.full in the current
+# directory: give it the source directory's termcap.local, so that
+# termcap.full is written in the object directory.
+termcap.full: ${SRCDIR}/reorder ${SRCDIR}/termcap.src ${SRCDIR}/termcap.local
+	sed 's,termcap\.local,${SRCDIR}/termcap.local,' ${SRCDIR}/reorder | \
+	    ex - ${SRCDIR}/termcap.src
 
-install: termcap.small termcap.full
+install: termcap.full
 	rm -f ${DESTDIR}/usr/share/misc/termcap
-	${INSTALL} -c -m 444 termcap.small ${DESTDIR}/usr/share/misc/termcap
+	${INSTALL} -c -m 444 ${SRCDIR}/termcap.small ${DESTDIR}/usr/share/misc/termcap
 #	${INSTALL} -c -m 444 termcap.full ${DESTDIR}/etc/termcap.full
 
 tabset: FRC
 	rm -fr ${DESTDIR}/usr/share/tabset
 	mkdir ${DESTDIR}/usr/share/tabset
 	chmod 755 ${DESTDIR}/usr/share/tabset
-	${INSTALL} -c -m 444 tabset/* ${DESTDIR}/usr/share/tabset
+	${INSTALL} -c -m 444 ${SRCDIR}/tabset/* ${DESTDIR}/usr/share/tabset
 
 clean:
 	rm -f termcap.full
