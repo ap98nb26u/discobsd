@@ -30,7 +30,7 @@ install:        all
 		${INSTALL} find ${DESTDIR}/usr/bin/find
 		${INSTALL} bigram ${DESTDIR}/usr/libexec/bigram
 		${INSTALL} code ${DESTDIR}/usr/libexec/code
-		${INSTALL} updatedb.sh ${DESTDIR}/usr/libexec/updatedb
+		${INSTALL} ${SRCDIR}/updatedb.sh ${DESTDIR}/usr/libexec/updatedb
 
 depend:
 		chmod u+w Makefile

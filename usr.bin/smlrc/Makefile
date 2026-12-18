@@ -38,7 +38,7 @@ clean:
 		rm -f *.o smlrc smlrc.dis smlrc.elf
 ###
 smlrc.o: smlrc.c fp.c cgmips.c cgarm.c
-		${CC} ${CFLAGS} ${TARGETCG} smlrc.c -c -o $@
+		${CC} ${CFLAGS} ${TARGETCG} $< -c -o $@
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
 smlrc: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

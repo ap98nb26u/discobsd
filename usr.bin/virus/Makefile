@@ -4,7 +4,7 @@ include ${TOPSRC}/share/mk/sys.mk
 CFLAGS          += -Wall -O0
 
 virus:          virus.c
-		${CC} ${CFLAGS} ${LDFLAGS} -o virus.elf virus.c ${LIBS} -ltermcap
+		${CC} ${CFLAGS} ${LDFLAGS} -o virus.elf $< ${LIBS} -ltermcap
 		$(SIZE) virus.elf
 		$(ELF2AOUT) virus.elf $@
 

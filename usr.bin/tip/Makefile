@@ -61,33 +61,33 @@ tip:    ${OBJS}
 # acutab is configuration dependent, and so depends on the makefile
 acutab.o: Makefile
 acutab.o: acutab.c
-	${CC} -c ${CFLAGS} ${CONFIG} acutab.c
+	${CC} -c ${CFLAGS} ${CONFIG} $(filter %.c,$^)
 
 # remote.o depends on the makefile because of DEFBR and DEFFS
 # log.o depends on the makefile because of ACULOG
 log.o remote.o: Makefile
 
 aculib: FRC
-	cd aculib; ${MAKE} ${MFLAGS}
+	d=aculib; ${SUBDIR_MAKE}
 
 clean: FRC
 	rm -f ${OBJS} core tip tip.elf tip.dis
-	cd aculib; ${MAKE} ${MFLAGS} clean
+	d=aculib; ${SUBDIR_MAKE} clean
 
 depend: FRC
 	mkdep ${CFLAGS} ${SRCS}
-	cd aculib; ${MAKE} ${MFLAGS} depend
+	d=aculib; ${SUBDIR_MAKE} depend
 
 install: aculib tip
-	cd aculib; ${MAKE} ${MFLAGS} install
+	d=aculib; ${SUBDIR_MAKE} install
 	${INSTALL} tip ${DESTDIR}/usr/bin/tip
 	rm -f ${DESTDIR}/usr/bin/cu
 	touch ${DESTDIR}/${ADM}/aculog
 	chmod 600 ${DESTDIR}/${ADM}/aculog
 	-mkdir -p ${DESTDIR}/var/lock
 	@echo "create /etc/remote and /etc/phones"
-	cp remote-file ${DESTDIR}/etc/remote
-	cp phones-file ${DESTDIR}/etc/phones
+	cp ${SRCDIR}/remote-file ${DESTDIR}/etc/remote
+	cp ${SRCDIR}/phones-file ${DESTDIR}/etc/phones
 
 lint: FRC
 	lint ${CFLAGS} ${SRCS}

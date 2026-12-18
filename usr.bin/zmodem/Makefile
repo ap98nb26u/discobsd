@@ -27,10 +27,10 @@ sz:             sz.o
 		$(ELF2AOUT) sz.elf $@ && rm sz.elf
 
 rz.0:           rz.1
-		$(MANROFF) rz.1 > $@
+		$(MANROFF) $< > $@
 
 sz.0:           sz.1
-		$(MANROFF) sz.1 > $@
+		$(MANROFF) $< > $@
 
 clean:
 		rm -f *.o *.elf $(MAN) rz sz *.elf *.dis tags *~

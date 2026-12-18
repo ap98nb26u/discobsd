@@ -40,7 +40,7 @@ SUBDIRS=C. D.${HOSTNAME}X D.${HOSTNAME} D. X. TM.
 all:	libacu $(ALL)
 
 libacu:
-	cd aculib && ${MAKE}
+	d=aculib; ${SUBDIR_MAKE}
 
 
 uuencode: uuencode.o
@@ -132,7 +132,7 @@ install: uuencode uuencode
 
 clean:
 	rm -f *.o $(ALL) libuucp.a *.dis *.elf
-	cd aculib; ${MAKE} ${MFLAGS} clean
+	d=aculib; ${SUBDIR_MAKE} clean
 
 depend:
 	mkdep ${CFLAGS} *.c

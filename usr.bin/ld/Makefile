@@ -24,7 +24,7 @@ ld:             ${LDOBJ}
 		${ELF2AOUT} ld.elf $@ && rm ld.elf
 
 $(MAN):         $(MANSRC)
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf ${MAN} ld *.elf *.dis a.out tags *~

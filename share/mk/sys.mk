@@ -30,7 +30,7 @@ vpath Makefile ${SRCDIR}
 # in-place build has it. (-fmacro-prefix-map would do, but pic32's
 # gcc 4.8 lacks it.)
 # -I${SRCDIR} stands in for the -I. a Makefile meant for its sources.
-%.o: CFLAGS += -I${SRCDIR} -Wno-builtin-macro-redefined -D__FILE__='"$(notdir $<)"'
+%.o: CFLAGS += -I. -I${SRCDIR} -Wno-builtin-macro-redefined -D__FILE__='"$(notdir $<)"'
 endif
 
 # Run make for subdirectory $$d - a shell variable of the calling loop -

@@ -10,4 +10,4 @@ all:
 clean:
 
 install:
-		${INSTALL} -c ${SCRIPT} ${DESTDIR}${BINDIR}/nohup
+		${INSTALL} -c ${SRCDIR}/${SCRIPT} ${DESTDIR}${BINDIR}/nohup

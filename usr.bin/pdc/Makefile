@@ -25,7 +25,7 @@ install:        all
 		${INSTALL} pdc ${DESTDIR}/usr/bin/
 
 y.tab.c:	pdc.y
-		$(YACC) $(YFLAGS) pdc.y
+		$(YACC) $(YFLAGS) $<
 pdc.o:          y.tab.c
 		$(CC) $(DEFS) $(CPPFLAGS) $(CFLAGS) -c -o pdc.o y.tab.c
 

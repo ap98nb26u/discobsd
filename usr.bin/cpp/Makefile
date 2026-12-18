@@ -18,7 +18,7 @@ cpp:            $(OBJS)
 		${ELF2AOUT} cpp.elf $@ && rm cpp.elf
 
 $(MAN):         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf cpp *.dis tags *~ lex.yy.c y.tab.[ch] tests/run*
@@ -34,7 +34,7 @@ cpp.o:          cpp.c cpp.h y.tab.h config.h
 		$(CC) $(DEFS) $(CPPFLAGS) $(CFLAGS) -c -o $@ lex.yy.c
 
 cpy.o y.tab.h:  cpy.y
-		$(YACC) $(YFLAGS) cpy.y
+		$(YACC) $(YFLAGS) $<
 		$(CC) $(DEFS) $(CPPFLAGS) $(CFLAGS) -c -o cpy.o y.tab.c
 
 test:

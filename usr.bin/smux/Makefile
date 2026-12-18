@@ -1,10 +1,13 @@
+TOPSRC!=cd ../..; pwd
+include ${TOPSRC}/share/mk/sys.mk
+
 all:
-	${MAKE} -C retro
-	${MAKE} -C linux
+	d=retro; ${SUBDIR_MAKE}
+	d=linux; ${SUBDIR_MAKE}
 
 install:
-	${MAKE} -C retro install
+	d=retro; ${SUBDIR_MAKE} install
 
 clean:
-	${MAKE} -C retro clean
-	${MAKE} -C linux clean
+	d=retro; ${SUBDIR_MAKE} clean
+	d=linux; ${SUBDIR_MAKE} clean

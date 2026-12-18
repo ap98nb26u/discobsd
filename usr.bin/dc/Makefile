@@ -20,7 +20,7 @@ ${PROG}:	${OBJS}
 		${ELF2AOUT} $@.elf $@ && rm $@.elf
 
 ${MAN}:		${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 install:	all
 		${INSTALL} ${PROG} ${DESTDIR}${BINDIR}/${PROG}

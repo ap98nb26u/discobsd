@@ -30,12 +30,12 @@ emg:	${OBJS}
 	${ELF2AOUT} emg.elf $@ && rm emg.elf
 
 ${MAN}:	${MANSRC}
-	${MANROFF} ${MANSRC} > ${MAN}
+	${MANROFF} $< > ${MAN}
 
 install: all
 	${INSTALL} emg ${DESTDIR}/usr/bin/emg
 	cp ${MAN} ${DESTDIR}/usr/share/man/cat1/
-	cp -p emg.keys ${DESTDIR}/usr/share/misc/emg.keys
+	cp -p ${SRCDIR}/emg.keys ${DESTDIR}/usr/share/misc/emg.keys
 
 clean:
 	rm -f *.o *~ *.core *.bak *.dis emg ${MAN}

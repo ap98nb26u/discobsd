@@ -19,7 +19,7 @@ id:             ${OBJS}
 .SUFFIXES:      .0 .1
 
 .1.0:
-		${MANROFF} $*.1 > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.elf ${MAN} id groups whoami *.elf *.dis tags *~
@@ -30,8 +30,8 @@ depend:         ${SRCS}
 install:        all
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat1/
 		${INSTALL} id ${DESTDIR}/usr/bin/id
-		${INSTALL} groups.sh ${DESTDIR}/usr/bin/groups
-		${INSTALL} whoami.sh ${DESTDIR}/usr/bin/whoami
+		${INSTALL} ${SRCDIR}/groups.sh ${DESTDIR}/usr/bin/groups
+		${INSTALL} ${SRCDIR}/whoami.sh ${DESTDIR}/usr/bin/whoami
 
 lint:           ${SRCS}
 		lint -hax ${SRCS}

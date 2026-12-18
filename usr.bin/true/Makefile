@@ -10,4 +10,4 @@ all:
 clean:
 
 install:
-		${INSTALL} -c ${SCRIPT} ${DESTDIR}${BINDIR}/true
+		${INSTALL} -c ${SRCDIR}/${SCRIPT} ${DESTDIR}${BINDIR}/true

@@ -1,7 +1,7 @@
 TOPSRC!=cd ../..; pwd
 include ${TOPSRC}/share/mk/sys.mk
 
-CFLAGS		+= -Wall -I../ar
+CFLAGS		+= -Wall -I${SRCDIR}/../ar
 
 SRCS		= nm.c
 OBJS		= nm.o

@@ -25,7 +25,7 @@ ccom:           ${OBJS}
 		${ELF2AOUT} ccom.elf $@ && rm ccom.elf
 
 ${MAN}:		${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf ${MAN} ccom *.elf *.dis a.out *~ scan.c cgram.[ch] y.tab.[ch] mkext
