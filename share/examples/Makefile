@@ -9,8 +9,8 @@ all cleandir depend lint tags:
 # not by this directory's all, but their objects still have to go on
 # "make clean".
 clean:
-	if [ -f ${MACHINE}/Makefile ]; then ${MAKE} -C ${MACHINE} clean; fi
+	if [ -f ${SRCDIR}/${MACHINE}/Makefile ]; then ${MAKE} -C ${SRCDIR}/${MACHINE} clean; fi
 
 install:
 	${INSTALL} -d ${DESTDIR}/usr/share/examples
-	tar cf - --exclude=.machine . | (cd ${DESTDIR}/usr/share/examples && tar xpf -)
+	(cd ${SRCDIR} && tar cf - --exclude=.machine .) | (cd ${DESTDIR}/usr/share/examples && tar xpf -)

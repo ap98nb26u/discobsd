@@ -40,22 +40,23 @@ ZDUMAN=		zdump.0
 ZDUMANSRC=	zdump.8
 MAN=		$(ZICMAN) $(ZDUMAN)
 MANSRC=		$(ZICMANSRC) $(ZDUMAN)
+DATASRC=	$(addprefix ${SRCDIR}/,$(DATA))
 SHARDIR=	${DESTDIR}/usr/share/zoneinfo
 MANDIR=		${DESTDIR}/usr/share/man/cat8
 
 all:		zdump zic ${ZICMAN} ${ZDUMAN}
 
-install:	zic $(DATA) $(MAN)
-		(umask 22; ./zic -v -d ${SHARDIR} $(DATA))
+install:	zic $(DATASRC) $(MAN)
+		(umask 22; ./zic -v -d ${SHARDIR} $(DATASRC))
 #		${INSTALL} -c ${ZICMAN} ${MANDIR}/${ZICMAN}
 #		${INSTALL} -c ${ZDUMAN} ${MANDIR}/${ZDUMAN}
 #		${INSTALL} -c -s zic ${DESTDIR}/usr/sbin/zic
 
 zdump.0:	$(ZDUMANSRC)
-		${MANROFF} ${ZDUMANSRC} > ${ZDUMAN}
+		${MANROFF} $< > ${ZDUMAN}
 
 zic.0:		$(ZICMANSRC)
-		${MANROFF} ${ZICMANSRC} > ${ZICMAN}
+		${MANROFF} $< > ${ZICMAN}
 
 zdump:		$(TZDOBJS)
 		${CC} ${CFLAGS} ${LFLAGS} ${TZDOBJS} -o $@ ${LIBS}

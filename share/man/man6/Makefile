@@ -26,7 +26,7 @@ OBJS=	intro.0
 .SUFFIXES: .6 .0
 
 .6.0:
-	${MANROFF} $*.6 > $*.0
+	${MANROFF} $< > $*.0
 
 all: _make_01
 

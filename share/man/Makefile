@@ -24,8 +24,8 @@ CDIRS=	cat1 cat2 cat3 cat4 cat5 cat6 cat7 cat8 cat9
 LCDIRS=	cat1 cat2 cat3 cat4 cat5 cat6 cat7 cat8 cat9
 
 all:
-	for i in ${DIRS}; do \
-		${MAKE} -C $$i; \
+	for d in ${DIRS}; do \
+		${SUBDIR_MAKE}; \
 	done
 
 whatis.db:
@@ -33,25 +33,25 @@ whatis.db:
 	for dirext in ${DESTDIR}/usr/share/man/cat* ; do \
 	echo $$dirext; \
 	for file in `find $$dirext -type f -name '*.0' -print`; do \
-		sed -n -f makewhatis.sed $$file; \
+		sed -n -f ${SRCDIR}/makewhatis.sed $$file; \
 	done >> whatis_tmp; \
 	done
 	sort -u whatis_tmp > whatis.db
 	-rm -f whatis_tmp
 
 install: FRC
-	for i in ${DIRS}; do \
-		${MAKE} -C $$i install; \
+	for d in ${DIRS}; do \
+		${SUBDIR_MAKE} install; \
 	done
-	${MAKE} whatis.db
+	${MAKE} -f ${SRCDIR}/Makefile whatis.db
 	cp whatis.db ${DESTDIR}/usr/share/man/whatis
-	cp man.template ${DESTDIR}/usr/share/man/man.template
+	cp ${SRCDIR}/man.template ${DESTDIR}/usr/share/man/man.template
 #	cp makewhatis.sed ${DESTDIR}/usr/share/man/makewhatis.sed
 #	${INSTALL} -c -m 755 manroff ${DESTDIR}/usr/share/man/manroff
 
 clean: FRC
-	for i in ${DIRS}; do \
-		${MAKE} -C $$i clean; \
+	for d in ${DIRS}; do \
+		${SUBDIR_MAKE} clean; \
 	done
 	rm -f whatis_tmp whatis.db
 
