@@ -24,4 +24,4 @@ install:	all
 		${INSTALL} mml ${DESTDIR}/usr/bin/mml
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-mml: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+mml: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

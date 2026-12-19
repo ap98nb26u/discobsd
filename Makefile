@@ -14,7 +14,8 @@ TOPSRC!=	pwd
 # $ make MACHINE=pic32 MACHINE_ARCH=mips
 #
 MACHINE		?= stm32
-MACHINE_ARCH	?= arm
+MACHINE_ARCH	?= $(strip $(if $(filter pic32,$(MACHINE)),mips,\
+    $(if $(filter esp32 esp32s3,$(MACHINE)),xtensa,arm)))
 
 DESTDIR?=	${TOPSRC}/distrib/obj/destdir.${MACHINE}
 RELEASEDIR?=	${TOPSRC}/distrib/obj/releasedir
@@ -61,6 +62,14 @@ DEFS		=
 
 FSUTIL=		${TOPSRC}/tools/bin/fsutil
 
+# Where share/mk/sys.mk puts this MACHINE's objects. EXAMPLES_MAKE runs a
+# make in the object directory of the port's examples (share/examples/
+# ${MACHINE}), which its image rules build and install.
+OBJTOP?=	${TOPSRC}/obj/${MACHINE}
+EXAMPLES_MAKE=	mkdir -p ${OBJTOP}/share/examples/${MACHINE} && \
+		${MAKE} -C ${OBJTOP}/share/examples/${MACHINE} \
+		    -f ${TOPSRC}/share/examples/${MACHINE}/Makefile TOPSRC=${TOPSRC}
+
 -include Makefile.user
 
 SUBDIR=		share lib bin sbin libexec usr.bin usr.sbin games
@@ -73,9 +82,9 @@ build:		symlinks tools
 		$(MAKE) -C etc DESTDIR=${DESTDIR} distrib-dirs
 		$(MAKE) -C include includes
 		for dir in ${SUBDIR} ; do \
-			${MAKE} -C $$dir ; done
+			${MAKE} -C $$dir || exit 1; done
 		for dir in ${SUBDIR} ; do \
-			${MAKE} -C $$dir DESTDIR=${DESTDIR} install ; done
+			${MAKE} -C $$dir DESTDIR=${DESTDIR} install || exit 1; done
 
 distribution:	build
 		${MAKE} -C etc MACHINE=${MACHINE} DESTDIR=${DESTDIR} LOCALTIME=${LOCALTIME} distribution
@@ -134,11 +143,12 @@ endif
 release:
 		${MAKE} -C etc MACHINE=${MACHINE} RELEASEDIR=${RELEASEDIR} release
 
+# Every object of the SUBDIRs is in ${OBJTOP}, together with the
+# include/machine link; "make clean" in one of them leaves its *.d.
 clean:
 		rm -f *~
 		rm -f include/machine
-		for dir in ${SUBDIR} ; do \
-			$(MAKE) -C $$dir -k clean; done
+		rm -rf ${OBJTOP}
 
 cleantools:
 		${MAKE} -C tools clean
@@ -158,7 +168,7 @@ cleanall:	cleantools clean cleankernel
 
 symlinks:
 		rm -f include/machine
-		ln -s $(MACHINE) include/machine
+		${MAKE} -C include machine-link
 
 # Generic installfs (dd a full-disk image to the SD card). A port without a
 # full-disk image overrides installfs in its conf/Makefile.inc and sets

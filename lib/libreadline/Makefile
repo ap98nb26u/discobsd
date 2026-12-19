@@ -14,7 +14,7 @@ all:            ../libreadline.a
 
 install: 	all ${HDRS}
 		${INSTALL} -d ${DESTDIR}/usr/include/readline/
-		cp -p ${HDRS} ${DESTDIR}/usr/include/readline/
+		cp -p $(filter %.h,$^) ${DESTDIR}/usr/include/readline/
 
 clean:
 		rm -f *~ *.o a.out ../libreadline*.a

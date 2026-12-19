@@ -20,7 +20,7 @@ chflags:        ${OBJS}
 		${ELF2AOUT} chflags.elf $@ && rm chflags.elf
 
 chflags.0:      ${MANSRC}
-		${MANROFF} ${MANSRC} > ${MAN}
+		${MANROFF} $< > ${MAN}
 
 clean:
 		rm -f *.o *.elf ${MAN} chflags *.elf *.dis tags *~
@@ -45,4 +45,4 @@ stat_flags.o:   ${TOPSRC}/bin/ls/stat_flags.c
 # DO NOT PUT ANYTHING AFTER THIS LINE, IT WILL GO AWAY.
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-chflags: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+chflags: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

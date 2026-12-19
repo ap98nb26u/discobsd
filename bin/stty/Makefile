@@ -20,7 +20,7 @@ stty:		${OBJS}
 		${ELF2AOUT} stty.elf $@ && rm stty.elf
 
 ${MAN}:		${MANSRC}
-		${MANROFF} ${MANSRC} > ${MAN}
+		${MANROFF} $< > ${MAN}
 
 clean:
 		rm -f *.o *.elf ${MAN} stty *.elf *.dis tags *~
@@ -42,4 +42,4 @@ tags:		${SRCS}
 # DO NOT PUT ANYTHING AFTER THIS LINE, IT WILL GO AWAY.
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-stty: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+stty: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

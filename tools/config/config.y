@@ -167,6 +167,9 @@ Config_spec:
             } else if (strcmp($2, "gba") == 0) {
                 arch = ARCH_GBA;
                 archname = "gba";
+            } else if (strcmp($2, "esp32") == 0) {
+                arch = ARCH_ESP32;
+                archname = "esp32";
             } else
                 yyerror("Unknown architecture");
         }

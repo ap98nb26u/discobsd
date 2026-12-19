@@ -11,6 +11,8 @@ all:            adventure $(MAN) adventure.dat
 
 # Data file format is compatible for all little-endian machines.
 # To rebuild it, compile the program on Linux.
+# Prebuilt and kept in the source directory.
+vpath adventure.dat ${SRCDIR}
 adventure.dat:  #glorkz
 		./adventure glorkz
 
@@ -21,17 +23,17 @@ adventure:      ${OBJS}
 		${ELF2AOUT} adventure.elf $@ && rm adventure.elf
 
 ${MAN}:         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf ${MAN} adventure *.elf *.dis tags *~
 
 install:        all
 		${INSTALL} adventure ${DESTDIR}/usr/games/
-		cp adventure.dat ${DESTDIR}/usr/games/lib/
+		cp ${SRCDIR}/adventure.dat ${DESTDIR}/usr/games/lib/
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat6/
 
 $(OBJS):        hdr.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-adventure: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+adventure: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

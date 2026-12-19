@@ -30,15 +30,15 @@ emg:	${OBJS}
 	${ELF2AOUT} emg.elf $@ && rm emg.elf
 
 ${MAN}:	${MANSRC}
-	${MANROFF} ${MANSRC} > ${MAN}
+	${MANROFF} $< > ${MAN}
 
 install: all
 	${INSTALL} emg ${DESTDIR}/usr/bin/emg
 	cp ${MAN} ${DESTDIR}/usr/share/man/cat1/
-	cp -p emg.keys ${DESTDIR}/usr/share/misc/emg.keys
+	cp -p ${SRCDIR}/emg.keys ${DESTDIR}/usr/share/misc/emg.keys
 
 clean:
 	rm -f *.o *~ *.core *.bak *.dis emg ${MAN}
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-emg: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+emg: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

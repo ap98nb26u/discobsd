@@ -30,11 +30,11 @@ install:        all
 		${INSTALL} find ${DESTDIR}/usr/bin/find
 		${INSTALL} bigram ${DESTDIR}/usr/libexec/bigram
 		${INSTALL} code ${DESTDIR}/usr/libexec/code
-		${INSTALL} updatedb.sh ${DESTDIR}/usr/libexec/updatedb
+		${INSTALL} ${SRCDIR}/updatedb.sh ${DESTDIR}/usr/libexec/updatedb
 
 depend:
 		chmod u+w Makefile
 		mkdep ${CFLAGS} ${SRCS}
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-find bigram code: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+find bigram code: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

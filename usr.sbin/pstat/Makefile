@@ -18,7 +18,7 @@ pstat:          ${OBJS}
 		${ELF2AOUT} pstat.elf $@ && rm pstat.elf
 
 ${MAN}:         ${MANSRC}
-		${MANROFF} ${MANSRC} > ${MAN}
+		${MANROFF} $< > ${MAN}
 
 clean:
 		rm -f *.o *.elf ${MAN} pstat *.elf *.dis tags *~
@@ -40,4 +40,4 @@ tags:           ${SRCS}
 # DO NOT PUT ANYTHING AFTER THIS LINE, IT WILL GO AWAY.
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-pstat: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+pstat: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

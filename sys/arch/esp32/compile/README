@@ -1,0 +1,61 @@
+Kernel build directories:
+
+    M5BASIC/  - M5Stack Basic (ESP32-D0WDQ6-V3, Xtensa LX6, 520K SRAM,
+                16M flash, no PSRAM).  Uniprocessor kernel on the PRO CPU,
+                console on UART0 (the USB serial port, 115200 baud).  Runs
+                on real hardware and on Espressif's QEMU.  Work in
+                progress: it boots to single-user /bin/sh.
+
+To build the kernel:
+
+    cd sys/arch/esp32/compile/M5BASIC
+    ../../../../../tools/bin/config Config
+    make
+
+To run it under QEMU, either in the build directory:
+
+    make run
+
+or from the top of the source tree, which rebuilds the kernel first
+if needed:
+
+    make MACHINE=esp32 qemu
+
+To build the root filesystem image distrib/esp32/rootfs.img, install
+/bin/sh and /sbin/init into distrib/obj/destdir.esp32, then run
+fsutil from the top of the source tree:
+
+    install -d distrib/obj/destdir.esp32/bin distrib/obj/destdir.esp32/sbin
+    install bin/sh/sh distrib/obj/destdir.esp32/bin/sh
+    install sbin/init/init distrib/obj/destdir.esp32/sbin/init
+    tools/bin/fsutil --new --size=1024 --manifest=distrib/esp32/mi.esp32 \
+        distrib/esp32/rootfs.img distrib/obj/destdir.esp32
+
+Rerun fsutil whenever a program changes: the board runs what is in
+the image, not what was last built.  fsutil also exits with status 0
+after an error in the manifest, leaving an empty image, so check its
+output.
+
+To write the kernel and the root image to the board (the ESP32 ROM
+loader expects the kernel at flash offset 0x1000, the root goes at
+0x100000, FS_FLASH in kern_esp32.ldscript), either in the build
+directory:
+
+    esptool --chip esp32 -p /dev/ttyACM0 write-flash 0x1000 unix.bin \
+        0x100000 ../../../../../distrib/esp32/rootfs.img
+
+or from the top of the source tree, which does not rebuild the kernel
+nor the root image:
+
+    make MACHINE=esp32 installflash
+
+The board shows up as /dev/ttyACM0 on Linux (the CH9102F USB serial
+chip of recent M5Stack Basic boards; older ones with a CP2104 give
+/dev/ttyUSB0).  Pass another port with ESPPORT:
+
+    make MACHINE=esp32 ESPPORT=/dev/ttyUSB0 installflash
+
+The console is on the same port, at 115200 baud.  Keep DTR and RTS
+low, or the auto-reset circuit holds the board in reset:
+
+    pyserial-miniterm --dtr 0 --rts 0 --eol LF /dev/ttyACM0 115200

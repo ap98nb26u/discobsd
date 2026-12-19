@@ -16,7 +16,7 @@ chown:          ${OBJS}
 		${ELF2AOUT} chown.elf $@ && rm chown.elf
 
 $(MAN):         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o chown chown.elf chown.dis tags *~ chown.0
@@ -38,4 +38,4 @@ tags:           ${SRCS}
 # DO NOT PUT ANYTHING AFTER THIS LINE, IT WILL GO AWAY.
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-chown: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+chown: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

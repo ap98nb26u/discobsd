@@ -25,11 +25,11 @@ cribbage:       ${OBJS}
 		$(SIZE) $@.elf
 		$(ELF2AOUT) $@.elf $@ && rm $@.elf
 
-crib.instr:     cribbage.n macro
-		nroff cribbage.n > $@
+crib.instr:     ${SRCDIR}/cribbage.n ${SRCDIR}/macro
+		cd ${SRCDIR} && nroff cribbage.n > ${CURDIR}/$@
 
 ${MAN}:         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o core cribbage ${MAN} *.dis crib.instr
@@ -40,4 +40,4 @@ install:        all
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat6/
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-cribbage: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+cribbage: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

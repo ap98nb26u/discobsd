@@ -13,15 +13,14 @@ SUBDIR=	libc_aout \
 all:		$(SUBDIR)
 
 $(SUBDIR):	FRC
-		$(MAKE) -C $@
+		d=$@; ${SUBDIR_MAKE}
 
 FRC:
 
-install:        elf32-$(MACHINE_ARCH).ld
-		-for i in $(SUBDIR); do \
-			${MAKE} -C $$i DESTDIR=${DESTDIR} install; done
-#		cp -p elf32-$(MACHINE_ARCH).ld $(DESTDIR)/usr/lib/elf32-$(MACHINE_ARCH).ld
+install:
+		for d in $(SUBDIR); do \
+			${SUBDIR_MAKE} DESTDIR=${DESTDIR} install || exit 1; done
 
 clean:
 		rm -f a.out core *.s *.o *.a *~
-		-for i in $(SUBDIR); do $(MAKE) -C $$i clean; done
+		-for d in $(SUBDIR); do ${SUBDIR_MAKE} clean; done

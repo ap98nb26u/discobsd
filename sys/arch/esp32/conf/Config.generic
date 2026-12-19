@@ -1,0 +1,49 @@
+#
+# Generic kernel configuration for the ESP32 family.
+#
+# This file lists the devices and options available for the esp32
+# platform.  It is a reference, not a build configuration: config(8)
+# never reads it, and some entries may be board- or chip-specific.
+# Each board has its own configuration in sys/arch/esp32/compile/*/Config;
+# start a new one from this file.  When a device or option is added to a
+# board's Config, list it here as well.
+#
+# Boards:
+#   M5BASIC     M5Stack Basic (ESP32, Xtensa LX6)
+#   (planned)   M5Stack CoreS3 SE (ESP32-S3, Xtensa LX7)
+#
+# The values below are those of M5BASIC.  To build a kernel:
+#   cd sys/arch/esp32/compile/M5BASIC
+#   ../../../../../tools/bin/config Config
+#   make
+#
+architecture    "esp32"
+cpu             "LX6"                       # Processor variant
+board           "M5STACK_BASIC"             # Board type
+ldscript        "kern_esp32.ldscript"       # Kernel memory linker script
+
+makeoptions     DEBUG="-g"                  # Debug symbols
+
+# Standard system options
+options         "CPU_KHZ=40000"             # Oscillator frequency of CPU core
+options         "BUS_KHZ=40000"             # Frequency of peripheral bus
+
+#options        "GLOBAL_DEBUG"              # Enable debugging
+options         "DIAGNOSTIC"                # Enable diagnostics
+
+# Memory disk (dev/md.c): md0a is a read-only root image in flash, seen
+# through the cache in the DROM window; md0b is swap in RAM.
+device          md0
+config          unix    root on md0a
+                        swap on md0b
+
+device          uart1                       # UART0 (USB serial), the console tty
+options         "UART_BAUD=115200"          # default speed
+options         "CONS_MAJOR=UART_MAJOR"     # console is the uart tty
+options         "CONS_MINOR=0"              # uart1 is /dev/tty0
+options		"MD_MACHDEP"
+
+controller	spi3
+device		sd	at spi3		    # SD
+options		"SPI_SD_ENABLED"
+options		"NSD=1"

@@ -25,9 +25,9 @@ install:        all
 		${INSTALL} pdc ${DESTDIR}/usr/bin/
 
 y.tab.c:	pdc.y
-		$(YACC) $(YFLAGS) pdc.y
+		$(YACC) $(YFLAGS) $<
 pdc.o:          y.tab.c
 		$(CC) $(DEFS) $(CPPFLAGS) $(CFLAGS) -c -o pdc.o y.tab.c
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-pdc: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+pdc: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

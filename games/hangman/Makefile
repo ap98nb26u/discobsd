@@ -18,7 +18,7 @@ hangman:       $(OBJS)
 		$(ELF2AOUT) $@.elf $@ && rm $@.elf
 
 ${MAN}:		${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o core hangman *.0 *.dis
@@ -28,4 +28,4 @@ install:        all
 		${INSTALL} -m 644 ${MAN} ${DESTDIR}/usr/share/man/cat6/
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-hangman: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+hangman: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

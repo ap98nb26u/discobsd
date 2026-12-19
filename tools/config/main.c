@@ -106,6 +106,7 @@ usage:  fputs("usage: config [-gp] sysname\n", stderr);
 
     case ARCH_STM32:
     case ARCH_GBA:              /* same conf_device tables as stm32 */
+    case ARCH_ESP32:            /* same conf_device tables as stm32 */
         stm32_ioconf();
         break;
 

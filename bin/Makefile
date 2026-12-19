@@ -15,14 +15,14 @@ SUBDIR=		date2 hostname ls md5 sh stty test \
 all:		${SUBDIR}
 
 ${SUBDIR}:	FRC
-		${MAKE} -C $@ ${MFLAGS}
+		d=$@; ${SUBDIR_MAKE}
 
 FRC:
 
 install:
-		-for i in ${SUBDIR}; do \
-			${MAKE} -C $$i ${MFLAGS} DESTDIR=${DESTDIR} install; done
+		for d in ${SUBDIR}; do \
+			${SUBDIR_MAKE} DESTDIR=${DESTDIR} install || exit 1; done
 
 clean:
 		/bin/rm -f a.out core *.s *.o *.dis *.elf *~ y.tab.[ch] errs
-		for i in ${SUBDIR}; do (cd $$i; ${MAKE} ${MFLAGS} clean); done
+		for d in ${SUBDIR}; do ${SUBDIR_MAKE} clean; done

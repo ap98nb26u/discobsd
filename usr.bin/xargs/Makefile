@@ -20,7 +20,7 @@ xargs:          ${OBJS}
 		${ELF2AOUT} xargs.elf $@ && rm xargs.elf
 
 ${MAN}:        	${MANSRC}
-		${MANROFF} ${MANSRC} > ${MAN}
+		${MANROFF} $< > ${MAN}
 
 clean:
 		rm -f *.o *.elf ${MAN} xargs *.elf *.dis tags *~
@@ -39,4 +39,4 @@ tags:           ${SRCS}
 		ctags ${SRCS}
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-xargs: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+xargs: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

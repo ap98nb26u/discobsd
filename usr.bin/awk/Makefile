@@ -23,14 +23,14 @@ awk:            $(FILES) awk.g.o
 # The parser and this header come from the same yacc on the same awk.g.y,
 # so their token numbers agree.
 awk.h:          awk.g.y
-		${YACC} -d awk.g.y
+		${YACC} -d $<
 		-cmp -s y.tab.h awk.h || cp y.tab.h awk.h
 		rm -f y.tab.c y.tab.h
 
 $(FILES):	awk.h awk.def.h
 
-token.h:	awk.h tokenscript
-		ex - < tokenscript
+token.h:	awk.h ${SRCDIR}/tokenscript
+		ex - < ${SRCDIR}/tokenscript
 
 install:        awk
 		${INSTALL} awk ${DESTDIR}/usr/bin/
@@ -43,11 +43,11 @@ lint:
 			egrep -v '^(error|free|malloc)'
 
 proctab.c:	proc.c token.h awk.h
-		${HOST_CC} -std=gnu89 -Wall -o proc proc.c
+		${HOST_CC} -std=gnu89 -Wall -I. -o proc $<
 		./proc > proctab.c
 
 clean:
 		-rm -f *.o *.tmp awk.lx.c *.out *.elf *.dis y.tab.* awk.h proc proctab.c token.h awk
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-awk: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+awk: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

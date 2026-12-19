@@ -40,7 +40,7 @@ all:            ../libc.a
 		rm -rf tmp
 
 ${ALL}:		FRC
-		cd $@; ${MAKE} ${MFLAGS} DEFS="${DEFS}"
+		d=$@; ${SUBDIR_MAKE} DEFS="${DEFS}"
 
 FRC:
 
@@ -50,10 +50,10 @@ install:	../libc.a
 #		$(RANLIB) ${DESTDIR}/usr/lib/libc.a
 
 clean:
-		for i in ${ALL}; \
-			do (cd $$i; ${MAKE} ${MFLAGS} clean); done
+		for d in ${ALL}; \
+			do ${SUBDIR_MAKE} clean; done
 		rm -rf tmp *.a *~
 
 depend:
-		for i in ${ALL}; \
-			do (cd $$i; ${MAKE} ${MFLAGS} DEFS="${DEFS}" depend); done
+		for d in ${ALL}; \
+			do ${SUBDIR_MAKE} DEFS="${DEFS}" depend; done

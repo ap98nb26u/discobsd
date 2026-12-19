@@ -1,7 +1,7 @@
 TOPSRC!=cd ../..; pwd
 include ${TOPSRC}/share/mk/sys.mk
 
-CFLAGS		+= -Wall -I../ar
+CFLAGS		+= -Wall -I${SRCDIR}/../ar
 
 SRCS		= nm.c
 OBJS		= nm.o
@@ -24,4 +24,4 @@ lint:
 		lint -havx -I../ar ${SRCS}
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-nm: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+nm: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

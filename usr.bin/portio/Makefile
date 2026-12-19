@@ -28,4 +28,4 @@ install:        all
 		${INSTALL} lol ${DESTDIR}/usr/bin/
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-portio lol: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+portio lol: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

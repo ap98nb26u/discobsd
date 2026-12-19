@@ -49,6 +49,13 @@ TAGSFILE=tags
 
 all:
 
+# The compiler finds <machine/...> through ${OBJTOP}/include (see CC in
+# share/mk/sys.mk), so each MACHINE has its own link and ports building
+# at the same time do not fight over one in the source tree.
+machine-link:
+	mkdir -p ${OBJTOP}/include
+	ln -sfn ${_TOPSRC}/include/${MACHINE} ${OBJTOP}/include/machine
+
 includes: ${SHARED}
 	-for i in ${STD}; do \
 		cmp -s $$i ${DESTDIR}/usr/include/$$i || \

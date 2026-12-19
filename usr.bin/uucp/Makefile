@@ -40,7 +40,7 @@ SUBDIRS=C. D.${HOSTNAME}X D.${HOSTNAME} D. X. TM.
 all:	libacu $(ALL)
 
 libacu:
-	cd aculib && ${MAKE}
+	d=aculib; ${SUBDIR_MAKE}
 
 
 uuencode: uuencode.o
@@ -132,10 +132,10 @@ install: uuencode uuencode
 
 clean:
 	rm -f *.o $(ALL) libuucp.a *.dis *.elf
-	cd aculib; ${MAKE} ${MFLAGS} clean
+	d=aculib; ${SUBDIR_MAKE} clean
 
 depend:
 	mkdep ${CFLAGS} *.c
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-uuencode uudecode uucp uux uuxqt uulog uuclean uuname uupoll uusnap uusend uuq uucico: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+uuencode uudecode uucp uux uuxqt uulog uuclean uuname uupoll uusnap uusend uuq uucico: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

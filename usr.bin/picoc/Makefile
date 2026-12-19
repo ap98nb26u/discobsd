@@ -1,7 +1,7 @@
 TOPSRC!=cd ../..; pwd
 include ${TOPSRC}/share/mk/sys.mk
 
-VPATH           = cstdlib platform
+VPATH           = ${SRCDIR}/cstdlib ${SRCDIR}/platform
 
 CFLAGS          += -DUNIX_HOST -DVER='"1.0"' -DFILENAME_MAX=64 \
                    -DL_tmpnam=30 -DCLOCKS_PER_SEC=80000000 \
@@ -60,4 +60,4 @@ stdbool.o: cstdlib/stdbool.c interpreter.h platform.h
 unistd.o: cstdlib/unistd.c interpreter.h platform.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-$(TARGET): $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+$(TARGET): $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

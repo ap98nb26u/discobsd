@@ -54,4 +54,4 @@ sh.set.o: sh.h sh.local.h sh.char.h
 sh.time.o: sh.h sh.local.h sh.char.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-csh: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+csh: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

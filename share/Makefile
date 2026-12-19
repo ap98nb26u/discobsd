@@ -11,14 +11,14 @@ SUBDIR		= dict examples man misc zoneinfo
 all:		${SUBDIR}
 
 ${SUBDIR}: 	FRC
-		cd $@; ${MAKE} ${MFLAGS}
+		d=$@; ${SUBDIR_MAKE}
 
 FRC:
 
 install: 	FRC
-		-for i in ${SUBDIR}; do \
-			(cd $$i; ${MAKE} ${MFLAGS} DESTDIR=${DESTDIR} install); done
+		for d in ${SUBDIR}; do \
+			${SUBDIR_MAKE} DESTDIR=${DESTDIR} install || exit 1; done
 
 clean:
 		rm -f *~
-		for i in ${SUBDIR}; do (cd $$i; ${MAKE} ${MFLAGS} clean); done
+		for d in ${SUBDIR}; do ${SUBDIR_MAKE} clean; done

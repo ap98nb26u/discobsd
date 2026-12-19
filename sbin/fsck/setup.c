@@ -111,7 +111,7 @@ setup(dev)
         /* Use /dev/temp0 as a scratch file. */
         strcpy(scrfile, "/dev/temp0");
         sfile.wfdes = open(scrfile, O_RDWR);
-        if (! sfile.wfdes) {
+        if (sfile.wfdes < 0) {
             errexit("Unable to open temp device\n");
         }
         allocd = nscrblk;

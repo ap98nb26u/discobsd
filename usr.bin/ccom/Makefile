@@ -25,7 +25,7 @@ ccom:           ${OBJS}
 		${ELF2AOUT} ccom.elf $@ && rm ccom.elf
 
 ${MAN}:		${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf ${MAN} ccom *.elf *.dis a.out *~ scan.c cgram.[ch] y.tab.[ch] mkext
@@ -104,4 +104,4 @@ optim2.o reader.o optim.o : external.h
 pftn.o cgram.h: cgram.c
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-ccom: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+ccom: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

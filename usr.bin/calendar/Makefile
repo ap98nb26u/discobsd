@@ -16,7 +16,7 @@ calendar:          ${OBJS}
 		${ELF2AOUT} calendar.elf $@ && rm calendar.elf
 
 $(MAN):         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o calendar calendar.elf calendar.dis tags *~ calendar.0
@@ -28,7 +28,7 @@ install:        all
 		${INSTALL} calendar ${DESTDIR}/usr/bin/calendar
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat1/
 		@mkdir -p ${DESTDIR}/usr/share/calendar
-		${INSTALL} calendars/calendar.* ${DESTDIR}/usr/share/calendar/
+		${INSTALL} ${SRCDIR}/calendars/calendar.* ${DESTDIR}/usr/share/calendar/
 
 lint:           ${SRCS}
 		lint -hax ${SRCS}
@@ -40,4 +40,4 @@ tags:           ${SRCS}
 # DO NOT PUT ANYTHING AFTER THIS LINE, IT WILL GO AWAY.
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-calendar: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+calendar: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

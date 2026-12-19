@@ -8,4 +8,4 @@ all clean cleandir depend lint tags:
 
 install:
 	${INSTALL} -d ${DESTDIR}/usr/share/dict
-	${INSTALL} -c -m 444 ${FILES} ${DESTDIR}/usr/share/dict
+	${INSTALL} -c -m 444 $(addprefix ${SRCDIR}/,${FILES}) ${DESTDIR}/usr/share/dict

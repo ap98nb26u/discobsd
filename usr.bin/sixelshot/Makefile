@@ -23,4 +23,4 @@ install:	all
 		${INSTALL} sixelshot ${DESTDIR}/usr/bin/sixelshot
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-sixelshot: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+sixelshot: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

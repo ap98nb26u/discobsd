@@ -29,3 +29,6 @@
 *.img
 
 Makefile.user
+
+# Per-MACHINE object directories (see share/mk/sys.mk).
+/obj/

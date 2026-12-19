@@ -11,7 +11,7 @@ LIBS            += -ltermcap
 all:            $(BIN)
 
 $(BIN):         ${SRCS}
-		${CC} ${CFLAGS} ${LDFLAGS} -o ${BIN}.elf ${SRCS} ${LIBS}
+		${CC} ${CFLAGS} ${LDFLAGS} -o ${BIN}.elf $< ${LIBS}
 		${SIZE} $(BIN).elf
 		${OBJDUMP} -S $(BIN).elf > $(BIN).dis
 		${ELF2AOUT} $(BIN).elf $@ && rm $(BIN).elf
@@ -21,7 +21,7 @@ clean:
 
 install:        all
 		${INSTALL} ${BIN} ${DESTDIR}/usr/bin/
-		cp retroImage $(DESTDIR)/usr/lib/
+		cp ${SRCDIR}/retroImage $(DESTDIR)/usr/lib/
 
 image:          $(BIN)
 		cat image/meta.rx image/kernel.rx > core.rx
@@ -29,4 +29,4 @@ image:          $(BIN)
 		rm core.rx
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-$(BIN): $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+$(BIN): $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

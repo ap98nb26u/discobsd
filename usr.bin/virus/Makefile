@@ -4,7 +4,7 @@ include ${TOPSRC}/share/mk/sys.mk
 CFLAGS          += -Wall -O0
 
 virus:          virus.c
-		${CC} ${CFLAGS} ${LDFLAGS} -o virus.elf virus.c ${LIBS} -ltermcap
+		${CC} ${CFLAGS} ${LDFLAGS} -o virus.elf $< ${LIBS} -ltermcap
 		$(SIZE) virus.elf
 		$(ELF2AOUT) virus.elf $@
 
@@ -15,4 +15,4 @@ clean:
 		rm -f *.o virus.elf virus
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-virus: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+virus: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

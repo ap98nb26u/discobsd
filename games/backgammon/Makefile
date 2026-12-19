@@ -31,7 +31,7 @@ teachgammon:    $(TOBJS)
 		$(ELF2AOUT) teachgammon.elf $@ && rm teachgammon.elf
 
 $(MAN):         $(MANSRC)
-		$(MANROFF) $(MANSRC) > $@
+		$(MANROFF) $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf $(MAN) backgammon teachgammon *.elf *.dis tags *~
@@ -45,4 +45,4 @@ $(OBJS) $(TOBJS): back.h
 data.o tutor.o: tutor.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-backgammon teachgammon: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+backgammon teachgammon: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

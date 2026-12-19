@@ -24,7 +24,7 @@ ld:             ${LDOBJ}
 		${ELF2AOUT} ld.elf $@ && rm ld.elf
 
 $(MAN):         $(MANSRC)
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf ${MAN} ld *.elf *.dis a.out tags *~
@@ -34,4 +34,4 @@ install:        all
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat1/
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-ld: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+ld: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

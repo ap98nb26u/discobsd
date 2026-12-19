@@ -21,14 +21,14 @@ boggle:         ${OBJS}
 		$(SIZE) $@.elf
 		$(ELF2AOUT) $@.elf $@ && rm $@.elf
 
-bogdict:        comp sfile
-		sed -f sfile ${TOPSRC}/share/dict/words | uniq | ./comp > bogdict
+bogdict:        comp ${SRCDIR}/sfile
+		sed -f ${SRCDIR}/sfile ${TOPSRC}/share/dict/words | uniq | ./comp > bogdict
 
 comp:           comp.c
-		${HOST_CC} -O comp.c -o comp
+		${HOST_CC} -O $< -o $@
 
 ${MAN}:         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.dis core boggle comp bogdict
@@ -39,4 +39,4 @@ install:
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat6/
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-boggle: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+boggle: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

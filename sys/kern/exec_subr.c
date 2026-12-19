@@ -87,7 +87,7 @@
  */
 void exec_setupstack(unsigned entryaddr, struct exec_params *epp)
 {
-    int nc,i;
+    int i;
     u_int len;
     char *ucp;
     char **argp, **envp, ***topp;
@@ -131,6 +131,23 @@ void exec_setupstack(unsigned entryaddr, struct exec_params *epp)
 
     u.u_frame->tf_lr  = 0xffffffff;             /* lr, set -1 (reset value) */
     u.u_frame->tf_psr = 0x01000000;             /* psr, Thumb state bit set */
+#elif __XTENSA__
+    /*
+     * Windowed ABI: sp must be 16-byte aligned.  crt0's _start is
+     * entered by rfe, not called, so it must not begin with "entry";
+     * a0 = 0 marks the end of the call chain.  The frame's PS is
+     * written back as is before rfe, so it must have EXCM set; rfe
+     * clears it.
+     */
+    u.u_frame->tf_sp   = ((int)argp - 16) & ~15;
+    u.u_frame->tf_a[2] = epp->argc;     /* argc */
+    u.u_rval           = epp->argc;     /* a2 again, via syscall() return */
+    u.u_frame->tf_a[3] = (int)argp;     /* argv */
+    u.u_frame->tf_a[4] = (int)envp;     /* envp */
+    u.u_frame->tf_ra   = 0;
+    u.u_frame->tf_ps   = PS_UM | PS_WOE | PS_EXCM;   /* INTLEVEL 0 */
+    u.u_frame->tf_fcr  = 0;     /* round to nearest, no traps */
+    u.u_frame->tf_fsr  = 0;
 #else
 #error "set up top of stack for unknown architecture"
 #endif
@@ -140,22 +157,17 @@ void exec_setupstack(unsigned entryaddr, struct exec_params *epp)
     /*
      * copy the arguments into the structure
      */
-    nc = 0;
     for (i = 0; i < epp->argc; i++) {
         argp[i] = (caddr_t)ucp;
-        if (copystr((caddr_t)epp->argp[i], (caddr_t)ucp, (caddr_t)topp-ucp, &len) == 0) {
-            nc += len;
+        if (copystr((caddr_t)epp->argp[i], (caddr_t)ucp, (caddr_t)topp-ucp, &len) == 0)
             ucp += len;
-        }
     }
     argp[epp->argc] = NULL;
 
     for (i = 0; i < epp->envc; i++) {
         envp[i] = ucp;
-        if (copystr((caddr_t)epp->envp[i], (caddr_t)ucp, (caddr_t)topp-ucp, &len) == 0) {
-            nc += len;
+        if (copystr((caddr_t)epp->envp[i], (caddr_t)ucp, (caddr_t)topp-ucp, &len) == 0)
             ucp += len;
-        }
     }
     envp[epp->envc] = NULL;
 
@@ -487,6 +499,18 @@ void exec_clear(struct exec_params *epp)
     u.u_frame->tf_r9  = 0;              /* v6 */
     u.u_frame->tf_r10 = 0;              /* v7 */
     u.u_frame->tf_r11 = 0;              /* v8 */
+#elif __XTENSA__
+    {
+        int i;
+
+        for (i = 0; i < 16; i++)
+            u.u_frame->tf_a[i] = 0;
+    }
+    u.u_frame->tf_sar    = 0;
+    u.u_frame->tf_lbeg   = 0;
+    u.u_frame->tf_lend   = 0;
+    u.u_frame->tf_lcount = 0;	/* no zero-overhead loop in progress */
+    u.u_frame->tf_pc     = 0;
 #else
 #error "clear trap frame registers for unknown architecture"
 #endif

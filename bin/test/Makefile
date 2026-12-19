@@ -22,7 +22,7 @@ test:        	${OBJS}
 		${ELF2AOUT} test.elf $@ && rm test.elf
 
 $(MAN):         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.elf ${MAN} test *.elf *.dis tags *~
@@ -34,4 +34,4 @@ install:        all
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat1/
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-test: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+test: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

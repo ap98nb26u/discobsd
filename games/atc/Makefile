@@ -27,7 +27,7 @@ atc:            $(OBJS)
 		$(ELF2AOUT) atc.elf $@ && rm atc.elf
 
 ${MAN}:         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf atc ${MAN} *.elf *.dis tags *~ grammar.c lex.c y.tab.[ch]
@@ -35,8 +35,8 @@ clean:
 install:        all
 		${INSTALL} atc ${DESTDIR}/usr/games/
 		mkdir -p ${DESTDIR}/usr/games/lib/atc
-		cp -p games/* ${DESTDIR}/usr/games/lib/atc
+		cp -p ${SRCDIR}/games/* ${DESTDIR}/usr/games/lib/atc
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat6/
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-atc: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+atc: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

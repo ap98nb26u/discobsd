@@ -18,7 +18,7 @@ cpp:            $(OBJS)
 		${ELF2AOUT} cpp.elf $@ && rm cpp.elf
 
 $(MAN):         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf cpp *.dis tags *~ lex.yy.c y.tab.[ch] tests/run*
@@ -34,7 +34,7 @@ cpp.o:          cpp.c cpp.h y.tab.h config.h
 		$(CC) $(DEFS) $(CPPFLAGS) $(CFLAGS) -c -o $@ lex.yy.c
 
 cpy.o y.tab.h:  cpy.y
-		$(YACC) $(YFLAGS) cpy.y
+		$(YACC) $(YFLAGS) $<
 		$(CC) $(DEFS) $(CPPFLAGS) $(CFLAGS) -c -o cpy.o y.tab.c
 
 test:
@@ -66,4 +66,4 @@ test:
 		cmp tests/run13 tests/res13
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-cpp: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+cpp: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

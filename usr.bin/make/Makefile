@@ -3,7 +3,7 @@
 TOPSRC!=cd ../..; pwd
 include ${TOPSRC}/share/mk/sys.mk
 
-CFLAGS		+= -Wall -I../ar
+CFLAGS		+= -Wall -I${SRCDIR}/../ar
 YFLAGS		=
 
 OBJS            = main.o doname.o misc.o files.o dosys.o gram.o
@@ -23,9 +23,9 @@ install:        all
 		${INSTALL} xmake ${DESTDIR}/usr/bin/make
 
 gram.c:         gram.y
-		${YACC} ${YFLAGS} gram.y
+		${YACC} ${YFLAGS} $<
 		fgrep -v "static char yaccpar_sccsid" y.tab.c >gram.c
 		rm -f y.tab.c
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-xmake: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+xmake: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

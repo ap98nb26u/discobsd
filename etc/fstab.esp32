@@ -1,0 +1,4 @@
+# ESP32 per-port fstab (installed over /etc/fstab by etc/Makefile when
+# MACHINE=esp32). Root is the sd0b on the SD card.
+# NOTE: no blank lines, and a space after every '#' (fstabscan quirk).
+/dev/sd0b	/	ufs	rw	1	1

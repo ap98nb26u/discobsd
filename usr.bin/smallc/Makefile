@@ -44,4 +44,4 @@ sym.o: sym.c defs.h data.h
 while.o: while.c defs.h data.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-smallc: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+smallc: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

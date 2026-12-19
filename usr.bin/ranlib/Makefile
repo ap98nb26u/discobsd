@@ -1,7 +1,7 @@
 TOPSRC!=cd ../..; pwd
 include ${TOPSRC}/share/mk/sys.mk
 
-CFLAGS		+= -Wall -Wno-format -I. -I../ar
+CFLAGS		+= -Wall -Wno-format -I. -I${SRCDIR}/../ar
 
 SRCS            = ../ar/archive.c ranlib.c
 OBJS            = archive.o ranlib.o
@@ -17,13 +17,13 @@ ranlib:         ${OBJS}
 		${ELF2AOUT} ranlib.elf $@
 
 archive.o:      ../ar/archive.c
-		${CC} ${CFLAGS} -c -o $@ ../ar/archive.c
+		${CC} ${CFLAGS} -c -o $@ $<
 
 ranlib.0:       ranlib.1
-		${MANROFF} ranlib.1 > $@
+		${MANROFF} $< > $@
 
 ranlib.5.0:     ranlib.5.5
-		${MANROFF} ranlib.5.5 > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf ${MAN} ranlib *.elf *.dis a.out tags *~
@@ -34,4 +34,4 @@ install:
 		${INSTALL} ranlib ${DESTDIR}/usr/bin/ranlib
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-ranlib: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+ranlib: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

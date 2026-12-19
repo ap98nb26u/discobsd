@@ -6,7 +6,7 @@
 # with -mthumb-interwork since its BIOS, the kernel's ARM-mode code and
 # Thumb userland call one another.
 #
-CC!=	echo "${GCCPREFIX}-gcc -mcpu=arm7tdmi -mabi=aapcs -mlittle-endian -mthumb -mthumb-interwork -mfloat-abi=soft -nostdinc -I${TOPSRC}/include ${INCLUDES}"
+CC!=	echo "${GCCPREFIX}-gcc -mcpu=arm7tdmi -mabi=aapcs -mlittle-endian -mthumb -mthumb-interwork -mfloat-abi=soft -nostdinc -I${OBJTOP}/include -I${TOPSRC}/include ${INCLUDES}"
 
 # Userland sees -DGBA, as the kernel does (PARAM in the compile
 # Makefiles), so a program can shrink its footprint for the GBA's small
@@ -18,4 +18,4 @@ CFLAGS+=	-DGBA
 LDFLAGS=-N -nostartfiles -fno-dwarf2-cfi-asm \
 	${LDWARN} \
 	-T${TOPSRC}/sys/arch/gba/conf/elf32-gba.ld \
-	${TOPSRC}/lib/crt0.o -L${TOPSRC}/lib
+	${OBJTOP}/lib/crt0.o -L${OBJTOP}/lib

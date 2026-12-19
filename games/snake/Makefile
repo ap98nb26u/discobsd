@@ -30,7 +30,7 @@ snscore:        snscore.o
 		$(ELF2AOUT) $@.elf $@ && rm $@.elf
 
 ${MAN}:		${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o core snake snscore *.0 *.dis
@@ -43,4 +43,4 @@ install:        all
 		${INSTALL} -c -m 644 /dev/null ${DESTDIR}/usr/games/lib/snakerawscores
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-snake snscore: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+snake snscore: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

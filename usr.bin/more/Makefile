@@ -20,10 +20,10 @@ more:        	${OBJS}
 clean:
 		rm -f *.o *.elf ${MAN} more *.elf *.dis tags *~
 
-install:        all more.help
+install:        all ${SRCDIR}/more.help
 		${INSTALL} more ${DESTDIR}/usr/bin/more
 		@-rm -f ${DESTDIR}/usr/share/misc/more.help
-		cp more.help ${DESTDIR}/usr/share/misc/more.help
+		cp ${SRCDIR}/more.help ${DESTDIR}/usr/share/misc/more.help
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-more: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+more: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

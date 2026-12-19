@@ -2,8 +2,15 @@
 TOPSRC!=cd ../..; pwd
 include ${TOPSRC}/share/mk/sys.mk
 
-all clean cleandir depend lint tags:
+all cleandir depend lint tags:
+
+# A port's examples (share/examples/${MACHINE}, esp32 and gba so far) are
+# cross-built by that port's image rules (sys/arch/*/conf/Makefile.inc),
+# not by this directory's all, but their objects still have to go on
+# "make clean".
+clean:
+	if [ -f ${SRCDIR}/${MACHINE}/Makefile ]; then d=${MACHINE}; ${SUBDIR_MAKE} clean; fi
 
 install:
 	${INSTALL} -d ${DESTDIR}/usr/share/examples
-	tar cf - . | (cd ${DESTDIR}/usr/share/examples && tar xpf -)
+	(cd ${SRCDIR} && tar cf - .) | (cd ${DESTDIR}/usr/share/examples && tar xpf -)

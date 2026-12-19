@@ -140,4 +140,4 @@ $Twf1.s:	tst/wf1.c tst/wf1.0 all;	@env BUILDDIR=$(BUILDDIR) TSTDIR=$(TSTDIR) tst
 $Tyacc.s:	tst/yacc.c tst/yacc.0 all;	@env BUILDDIR=$(BUILDDIR) TSTDIR=$(TSTDIR) tst/run.sh $@
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-lccom: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+lccom: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

@@ -23,7 +23,7 @@ phantasia:      ${OBJS}
 		${ELF2AOUT} phantasia.elf $@ && rm phantasia.elf
 
 ${MAN}:         ${MANSRC}
-		tbl -TX ${MANSRC} | ${MANROFF} > $@
+		tbl -TX $< | ${MANROFF} > $@
 
 clean:
 		rm -f *.o *.0 *.elf ${MAN} phantasia setfiles phant.help *.elf *.dis tags *~
@@ -33,4 +33,4 @@ install:        all
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat6/
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-phantasia: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+phantasia: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

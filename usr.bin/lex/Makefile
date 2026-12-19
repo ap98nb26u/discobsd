@@ -21,23 +21,23 @@ ${PROG}:	${OBJS}
 		${ELF2AOUT} ${PROG}.elf $@ && rm ${PROG}.elf
 
 y.tab.c:	parser.y
-		${YACC} ${YFLAGS} parser.y
+		${YACC} ${YFLAGS} $<
 lmain.o:	lmain.c ldefs.h
-		${CC} -c ${CFLAGS} lmain.c
+		${CC} -c ${CFLAGS} $<
 sub1.o:		sub1.c ldefs.h
-		${CC} -c ${CFLAGS} sub1.c
+		${CC} -c ${CFLAGS} $<
 sub2.o:		sub2.c ldefs.h
-		${CC} -c ${CFLAGS} sub2.c
+		${CC} -c ${CFLAGS} $<
 header.o:	header.c ldefs.h
-		${CC} -c ${CFLAGS} header.c
+		${CC} -c ${CFLAGS} $<
 
 install:	all
 		-mkdir -p ${DESTDIR}/usr/share/misc
-		${INSTALL} -c -m 444 ncform ${DESTDIR}/usr/share/misc
+		${INSTALL} -c -m 444 ${SRCDIR}/ncform ${DESTDIR}/usr/share/misc
 		${INSTALL} -m 755 ${PROG} ${DESTDIR}/usr/bin
 
 clean:
 		rm -f *.o ${PROG} ${PROG}.dis ${PROG}.elf y.tab.[ch]
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-${PROG}: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+${PROG}: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

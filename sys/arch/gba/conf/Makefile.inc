@@ -75,10 +75,10 @@ ${FSIMG}:	distrib/gba/md.gba distrib/gba/mi.gba
 		cp ${TOPSRC}/usr.bin/as/arm-dev/rt/crt0.o ${DESTDIR}/usr/lib/crt0.o
 		cp ${TOPSRC}/usr.bin/as/arm-dev/rt/libc.a ${DESTDIR}/usr/lib/libc.a
 		# GBA examples -> /usr/share/examples/gba: gpanel demos and test
-		# programs (tetris, ...), cross-built as a.out next to their
-		# sources, plus hello.c/ctest.c for the on-device cc.  The native
+		# programs (tetris, ...), cross-built as a.out in the object
+		# directory, plus hello.c/ctest.c for the on-device cc.  The native
 		# cc cannot build gpanel programs yet, so the binaries are shipped.
-		$(MAKE) -C ${TOPSRC}/share/examples/gba DESTDIR=${DESTDIR} install
+		${EXAMPLES_MAKE} DESTDIR=${DESTDIR} install
 		$(FSUTIL) --new --size=`expr $(FS_MBYTES) \* 1024` --manifest=distrib/gba/_manifest $@ ${DESTDIR}
 
 # The ROM kernels' root: the same manifest and installed tree as ${FSIMG}.

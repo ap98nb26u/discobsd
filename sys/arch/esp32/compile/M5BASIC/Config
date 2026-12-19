@@ -1,0 +1,20 @@
+architecture    "esp32"
+cpu             "LX6"
+board           "M5STACK_BASIC"
+ldscript        "kern_esp32.ldscript"
+options         "CPU_KHZ=40000"          # clock left by the ROM (measured); 240 MHz later
+options         "BUS_KHZ=40000"
+options         "DIAGNOSTIC"
+options		"HALTREBOOT"
+device          uart1
+options         "UART_BAUD=115200"
+options         "CONS_MAJOR=UART_MAJOR"
+options         "CONS_MINOR=0"
+device          md0
+options         "MD_MACHDEP"
+config          unix    root on sd0b
+                        swap on sd0c
+controller      spi3
+device          sd0     at spi3          # root in TF card on VSPI (sd0b)
+options         "SPI_SD_ENABLED"
+options         "NSD=1"

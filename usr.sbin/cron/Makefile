@@ -96,9 +96,9 @@ crontab:	$(CRONTAB_OBJ)
 install:	all
 	${INSTALL} cron ${DESTSBIN}/
 	${INSTALL} crontab ${DESTBIN}/
-	sh putman.sh crontab.1 $(DESTMAN)
-	sh putman.sh cron.8    $(DESTMAN)
-	sh putman.sh crontab.5 $(DESTMAN)
+	cd ${SRCDIR} && sh putman.sh crontab.1 $(DESTMAN)
+	cd ${SRCDIR} && sh putman.sh cron.8    $(DESTMAN)
+	cd ${SRCDIR} && sh putman.sh crontab.5 $(DESTMAN)
 
 clean:
 	rm -f *.o cron crontab a.out core tags *~ *.elf *.dis
@@ -107,4 +107,4 @@ $(CRON_OBJ)	:	cron.h compat.h config.h externs.h pathnames.h Makefile
 $(CRONTAB_OBJ)	:	cron.h compat.h config.h externs.h pathnames.h Makefile
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-cron crontab: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+cron crontab: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

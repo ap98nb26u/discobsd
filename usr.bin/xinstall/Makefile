@@ -21,7 +21,7 @@ ${PROG}: ${OBJS}
 	${ELF2AOUT} $@.elf $@ && rm $@.elf
 
 ${MAN}:	${MANSRC}
-	${MANROFF} ${MANSRC} > $@
+	${MANROFF} $< > $@
 
 clean:
 	rm -f *.o *.elf ${MAN} ${PROG} *.dis tags *~
@@ -34,4 +34,4 @@ stat_flags.o: ${TOPSRC}/bin/ls/stat_flags.c
 	${CC} ${CFLAGS} -c ${TOPSRC}/bin/ls/stat_flags.c -o $@
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-${PROG}: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+${PROG}: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

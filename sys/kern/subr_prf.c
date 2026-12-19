@@ -133,13 +133,9 @@ void puts(char *s, int flags, struct tty *ttyp)
 #define HION "\e[1m"
 #define HIOFF "\e[0m"
 static void
-prf (fmt, ap, flags, ttyp)
-    register char *fmt;
-    register u_int *ap;
-    int flags;
-    struct tty *ttyp;
+prf (char *fmt, __builtin_va_list ap, int flags, struct tty *ttyp)
 {
-#define va_arg(ap,type) *(type*) (void*) (ap++)
+#define va_arg(ap,type) __builtin_va_arg(ap, type)
 
     char *q, nbuf [sizeof(long) * 8 + 1];
     const char *s;
@@ -441,11 +437,21 @@ number:
 }
 
 static void
+prf_flags(int flags, struct tty *ttyp, char *fmt, ...)
+{
+    __builtin_va_list ap;
+
+    __builtin_va_start(ap, fmt);
+    prf(fmt, ap, flags, ttyp);
+    __builtin_va_end(ap);
+}
+
+static void
 logpri (level)
     int level;
 {
     putchar ('<', TOLOG, (struct tty*) 0);
-    prf ("%u", &level, TOLOG, (struct tty*) 0);
+    prf_flags (TOLOG, (struct tty *)0, "%u", &level);
     putchar ('>', TOLOG, (struct tty*) 0);
 }
 
@@ -470,7 +476,11 @@ logpri (level)
 void
 printf(char *fmt, ...)
 {
-    prf(fmt, &fmt + 1, TOCONS | TOLOG, (struct tty *)0);
+    __builtin_va_list ap;
+
+    __builtin_va_start(ap, fmt);
+    prf(fmt, ap, TOCONS | TOLOG, (struct tty *)0);
+    __builtin_va_end(ap);
 }
 
 /*
@@ -499,14 +509,18 @@ void _printf_cdnopsuxX(char *fmt, ...)
 void
 uprintf (char *fmt, ...)
 {
+    __builtin_va_list ap;
     register struct tty *tp;
 
     tp = u.u_ttyp;
     if (tp == NULL)
         return;
 
-    if (ttycheckoutq (tp, 1))
-        prf (fmt, &fmt+1, TOTTY, tp);
+    if (ttycheckoutq (tp, 1)) {
+        __builtin_va_start(ap, fmt);
+        prf (fmt, ap, TOTTY, tp);
+        __builtin_va_end(ap);
+    }
 }
 
 /*
@@ -518,6 +532,7 @@ uprintf (char *fmt, ...)
 void
 tprintf (register struct tty *tp, char *fmt, ...)
 {
+    __builtin_va_list ap;
     int flags = TOTTY | TOLOG;
 
     logpri (LOG_INFO);
@@ -525,7 +540,9 @@ tprintf (register struct tty *tp, char *fmt, ...)
         tp = &cnttys[0];
     if (ttycheckoutq (tp, 0) == 0)
         flags = TOLOG;
-    prf (fmt, &fmt + 1, flags, tp);
+    __builtin_va_start(ap, fmt);
+    prf (fmt, ap, flags, tp);
+    __builtin_va_end(ap);
 #ifdef LOG_ENABLED
     logwakeup (logMSG);
 #endif
@@ -540,15 +557,20 @@ tprintf (register struct tty *tp, char *fmt, ...)
 void
 log (int level, char *fmt, ...)
 {
+    __builtin_va_list ap;
     register int s = splhigh();
 
     logpri(level);
-    prf(fmt, &fmt + 1, TOLOG, (struct tty *)0);
+    __builtin_va_start(ap, fmt);
+    prf(fmt, ap, TOLOG, (struct tty *)0);
+    __builtin_va_end(ap);
     splx(s);
 #ifdef LOG_ENABLED
     if (! logisopen(logMSG))
 #endif
-        prf(fmt, &fmt + 1, TOCONS, (struct tty *)0);
+        __builtin_va_start(ap, fmt);
+        prf(fmt, ap, TOCONS, (struct tty *)0);
+        __builtin_va_end(ap);
 #ifdef LOG_ENABLED
     logwakeup(logMSG);
 #endif

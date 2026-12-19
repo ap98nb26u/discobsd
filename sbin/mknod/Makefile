@@ -18,7 +18,7 @@ mknod:       	${OBJS}
 		${ELF2AOUT} mknod.elf $@ && rm mknod.elf
 
 mknod.0:        ${MANSRC}
-		${MANROFF} ${MANSRC} > ${MAN}
+		${MANROFF} $< > ${MAN}
 
 clean:
 		rm -f *.o *.elf ${MAN} mknod *.elf *.dis tags *~
@@ -40,4 +40,4 @@ tags:           ${SRCS}
 # DO NOT PUT ANYTHING AFTER THIS LINE, IT WILL GO AWAY.
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-mknod: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+mknod: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

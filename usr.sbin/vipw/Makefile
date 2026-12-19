@@ -31,7 +31,7 @@ vipw:        	${OBJS}
 		${ELF2AOUT} vipw.elf $@ && rm vipw.elf
 
 ${MAN}:         ${MANSRC}
-		${MANROFF} ${MANSRC} > ${MAN}
+		${MANROFF} $< > ${MAN}
 
 clean:
 		rm -f *.o *.elf ${MAN} vipw *.elf *.dis tags *~
@@ -53,4 +53,4 @@ tags:           ${SRCS}
 		ctags ${SRCS}
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-vipw: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+vipw: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

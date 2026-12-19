@@ -28,7 +28,7 @@ ops:            ops.o ../lccom/c.h ../lccom/ops.h
 		${ELF2AOUT} ops.elf $@ && rm ops.elf
 
 $(MAN):         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf lcc bprint ops *.dis *~
@@ -38,4 +38,4 @@ install:        all
 		cp lcc.0 ${DESTDIR}/usr/share/man/cat1/
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-lcc bprint ops: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+lcc bprint ops: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

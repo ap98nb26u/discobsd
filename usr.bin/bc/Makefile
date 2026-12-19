@@ -21,15 +21,15 @@ ${PROG}:	${OBJS}
 		${ELF2AOUT} $@.elf $@ && rm $@.elf
 
 ${MAN}:		${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.elf ${MAN} ${PROG} *.dis tags *~ y.tab.[ch]
 
-install:	all lib.b
-		${INSTALL} -c -m 444 lib.b ${DESTDIR}/usr/share/misc
+install:	all ${SRCDIR}/lib.b
+		${INSTALL} -c -m 444 ${SRCDIR}/lib.b ${DESTDIR}/usr/share/misc
 		${INSTALL} ${PROG} ${DESTDIR}${BINDIR}/${PROG}
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat1/
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-${PROG}: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+${PROG}: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

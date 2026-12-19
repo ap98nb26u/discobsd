@@ -10,6 +10,10 @@ include ${TOPSRC}/share/mk/sys.mk
 
 CFLAGS         += -ansi -O0
 
+# Header and parser skeleton without a suffix sys.mk would look up.
+vpath dextern ${SRCDIR}
+vpath yaccpar ${SRCDIR}
+
 OBJS            = y1.o y2.o y3.o y4.o
 SRCS            = y1.c y2.c y3.c y4.c
 
@@ -26,7 +30,7 @@ clean:
 
 install:        all yaccpar
 		${INSTALL} yacc ${DESTDIR}/usr/bin/
-		${INSTALL} yaccpar ${DESTDIR}/usr/share/misc
+		${INSTALL} ${SRCDIR}/yaccpar ${DESTDIR}/usr/share/misc
 
 y1.o: y1.c dextern
 y2.o: y2.c dextern
@@ -34,4 +38,4 @@ y3.o: y3.c dextern
 y4.o: y4.c dextern
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-yacc: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+yacc: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

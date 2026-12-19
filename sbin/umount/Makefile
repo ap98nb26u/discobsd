@@ -18,7 +18,7 @@ umount:         ${OBJS}
 		${ELF2AOUT} umount.elf $@ && rm umount.elf
 
 umount.0:       ${MANSRC}
-		${MANROFF} ${MANSRC} > ${MAN}
+		${MANROFF} $< > ${MAN}
 
 clean:
 		rm -f *.o *.elf ${MAN} umount *.elf *.dis tags *~
@@ -40,4 +40,4 @@ tags:           ${SRCS}
 # DO NOT PUT ANYTHING AFTER THIS LINE, IT WILL GO AWAY.
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-umount: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+umount: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

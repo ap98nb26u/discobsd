@@ -22,7 +22,7 @@ md5:             ${OBJS}
 		${ELF2AOUT} md5.elf $@ && rm md5.elf
 
 $(MAN):         ${MANSRC}
-		${MANROFF} ${MANSRC} > ${MAN}
+		${MANROFF} $< > ${MAN}
 
 clean:
 		-rm -f md5 ${OBJS} ${MAN} md5.elf md5.dis
@@ -32,4 +32,4 @@ install:        all
 		cp ${MAN} ${DESTDIR}/usr/share/man/cat1
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-md5: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+md5: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

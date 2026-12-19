@@ -2,7 +2,67 @@
 # $ make MACHINE=pic32 MACHINE_ARCH=mips
 #
 MACHINE		?= stm32
-MACHINE_ARCH	?= arm
+MACHINE_ARCH	?= $(strip $(if $(filter pic32,$(MACHINE)),mips,\
+    $(if $(filter esp32 esp32s3,$(MACHINE)),xtensa,arm)))
+
+# --- Object directories ---------------------------------------------------
+# SRCDIR is the directory of the Makefile that included this file. OBJDIR
+# is where its objects go when it builds out of the source tree: the same
+# relative path under ${OBJTOP}. A make running in OBJDIR (started by
+# SUBDIR_MAKE as "make -C ${OBJDIR} -f ${SRCDIR}/Makefile") finds its
+# sources through VPATH. realpath keeps the two trees comparable when
+# TOPSRC was reached through a symbolic link.
+SRCDIR:=	$(realpath $(dir $(firstword $(MAKEFILE_LIST))))
+_TOPSRC:=	$(realpath ${TOPSRC})
+OBJTOP?=	${_TOPSRC}/obj/${MACHINE}
+OBJDIR:=	${OBJTOP}$(patsubst ${_TOPSRC}%,%,${SRCDIR})
+ifneq (${CURDIR},${SRCDIR})
+# Look up only sources in SRCDIR: a general VPATH would also find
+# stale objects and archives left in the source tree by an in-place
+# build and link them - exactly the mix this is meant to prevent.
+SRC_SUFFIXES=	c h S s y l ex 1 2 3 4 5 6 7 8 9
+$(foreach s,${SRC_SUFFIXES},$(eval vpath %.$s ${SRCDIR}))
+# Some Makefiles list themselves as a prerequisite (cron, tip).
+vpath Makefile ${SRCDIR}
+# Sources reached through vpath are compiled by their full path, which
+# would put the build machine's directory into every __FILE__ (assert,
+# tcl's panics) and grow the binary. Keep it the bare file name, as an
+# in-place build has it. (-fmacro-prefix-map would do, but pic32's
+# gcc 4.8 lacks it.)
+# -I${SRCDIR} stands in for the -I. a Makefile meant for its sources.
+%.o: CFLAGS += -I. -I${SRCDIR} -Wno-builtin-macro-redefined -D__FILE__='"$(notdir $<)"'
+endif
+
+# Run make for subdirectory $$d - a shell variable of the calling loop -
+# in its object directory. TOPSRC goes on the command line so that it
+# beats each Makefile's own "TOPSRC!=cd ../..; pwd" (which would point
+# into the object tree there) and reaches every make below through
+# MAKEFLAGS.
+SUBDIR_MAKE=	mkdir -p ${OBJDIR}/$$d && \
+		${MAKE} -C ${OBJDIR}/$$d -f ${SRCDIR}/$$d/Makefile TOPSRC=${_TOPSRC}
+
+# --- Build-location guard ---------------------------------------------------
+# Below the top of share, lib, bin, sbin, libexec, usr.bin, usr.sbin and
+# games every directory builds in its object directory, whose path names
+# the MACHINE: that is what keeps two ports' objects apart and lets them
+# build at the same time. So stop a build in such a directory of the
+# source tree, and stop one in an object directory whose source directory
+# still holds objects of an earlier build in the source tree, for the
+# files generated with them (y.tab.h, grammar.c, ...) would be found
+# through vpath ahead of the ones generated here. "make clean" is always
+# allowed, so that it can take such objects away.
+_GUARD_ONLYCLEAN:= $(if ${MAKECMDGOALS},$(if $(filter-out clean,${MAKECMDGOALS}),,yes))
+_OBJSUBTREES=	share lib bin sbin libexec usr.bin usr.sbin games
+_RELDIR:=	$(patsubst ${_TOPSRC}/%,%,${SRCDIR})
+ifneq (${_GUARD_ONLYCLEAN},yes)
+ifeq (${CURDIR},${SRCDIR})
+ifneq ($(filter $(addsuffix /%,${_OBJSUBTREES}),${_RELDIR}),)
+$(error ${_RELDIR} builds in ${OBJDIR}, not in the source tree: run "make -C ${_TOPSRC}/$(patsubst %/,%,$(dir ${_RELDIR})) $(notdir ${_RELDIR})" instead)
+endif
+else ifneq ($(wildcard ${SRCDIR}/*.o ${SRCDIR}/*.a),)
+$(error ${SRCDIR} holds objects built in the source tree: run "make -C ${SRCDIR} clean" first)
+endif
+endif
 
 unix=		We run DiscoBSD.
 OSMAJOR=	2
@@ -56,14 +116,22 @@ GCCPREFIX!=if [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
 		else \
 			echo "/does/not/exist" ; \
 		fi \
+	elif [ x"${MACHINE_ARCH}" = x"xtensa" ] ; then \
+		if [ x"${_HOST_OSNAME}" = x"Linux" ] ; then \
+			echo "/opt/xtensa-esp-elf/bin/xtensa-${MACHINE}-elf" ; \
+		else \
+			echo "/does/not/exist" ; \
+		fi \
 	else \
 		echo "/does/not/exist" ; \
 	fi
 
 CC!=	if [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
-		echo "${GCCPREFIX}-gcc -mcpu=cortex-m4 -mabi=aapcs -mlittle-endian -mthumb -mfloat-abi=soft -nostdinc -I${TOPSRC}/include ${INCLUDES}" ; \
+		echo "${GCCPREFIX}-gcc -mcpu=cortex-m4 -mabi=aapcs -mlittle-endian -mthumb -mfloat-abi=soft -nostdinc -I${OBJTOP}/include -I${TOPSRC}/include ${INCLUDES}" ; \
 	elif [ x"${MACHINE_ARCH}" = x"mips" ] ; then \
-		echo "${GCCPREFIX}-gcc -mips32r2 -EL -msoft-float -nostdinc -I${TOPSRC}/include ${INCLUDES}" ; \
+		echo "${GCCPREFIX}-gcc -mips32r2 -EL -msoft-float -nostdinc -I${OBJTOP}/include -I${TOPSRC}/include ${INCLUDES}" ; \
+	elif [ x"${MACHINE_ARCH}" = x"xtensa" ] ; then \
+		echo "${GCCPREFIX}-gcc -std=gnu17 -mabi=windowed -mtext-section-literals -nostdinc -I${OBJTOP}/include -I${TOPSRC}/include ${INCLUDES}" ; \
 	else \
 		echo "/does/not/exist" ; \
 	fi
@@ -73,11 +141,13 @@ COPTS!=if [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
 		echo "-Os -fcommon" ; \
 	elif [ x"${MACHINE_ARCH}" = x"mips" ] ; then \
 		echo "-Os -fcommon -mips16" ; \
+	elif [ x"${MACHINE_ARCH}" = x"xtensa" ] ; then \
+		echo "-Os -fcommon" ; \
 	else \
 		echo "" ; \
 	fi
 
-LDWARN!=if [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
+LDWARN!=if [ x"${MACHINE_ARCH}" = x"arm" -o x"${MACHINE_ARCH}" = x"xtensa" ] ; then \
 		if [ x"${_HOST_OSNAME}" = x"FreeBSD" ] ; then \
 			echo "" ; \
 		else \
@@ -105,7 +175,7 @@ AFLAGS=	${ASFLAGS}
 LDFLAGS=-N -nostartfiles -fno-dwarf2-cfi-asm \
 	${LDWARN} \
 	-T${TOPSRC}/lib/elf32-${MACHINE_ARCH}.ld \
-	${TOPSRC}/lib/crt0.o -L${TOPSRC}/lib
+	${OBJTOP}/lib/crt0.o -L${OBJTOP}/lib
 
 LIBS=	-lc
 LDLIBS=	${LIBS}
@@ -114,6 +184,8 @@ OBJDUMP!=if [ x"${MACHINE_ARCH}" = x"arm" ] ; then \
 		echo "${GCCPREFIX}-objdump -marm -M force-thumb" ; \
 	elif [ x"${MACHINE_ARCH}" = x"mips" ] ; then \
 		echo "${GCCPREFIX}-objdump -mmips:isa32r2" ; \
+	elif [ x"${MACHINE_ARCH}" = x"xtensa" ] ; then \
+		echo "${GCCPREFIX}-objdump -mxtensa" ; \
 	else \
 		echo "/does/not/exist" ; \
 	fi
@@ -153,7 +225,8 @@ AOUT_STRIP=	${TOOLBINDIR}/strip
 
 # Per-port settings: a port whose CPU or userland needs differ from the
 # generic ${MACHINE_ARCH} defaults above (gba: an ARM7TDMI, not a
-# Cortex-M) overrides them in sys/arch/${MACHINE}/conf/sys.mk.inc.
+# Cortex-M; esp32: its own user-window link script) overrides them in
+# sys/arch/${MACHINE}/conf/sys.mk.inc.
 -include ${TOPSRC}/sys/arch/${MACHINE}/conf/sys.mk.inc
 
 # Pull in the per-object header dependencies emitted by -MD -MP (above)

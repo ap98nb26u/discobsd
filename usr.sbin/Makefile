@@ -21,14 +21,14 @@ SUBDIR=	chroot cron disktool iostat mkpasswd pstat talloc \
 all:	${SUBDIR}
 
 ${SUBDIR}: FRC
-	cd $@; ${MAKE} ${MFLAGS} all
+	d=$@; ${SUBDIR_MAKE} all
 
 FRC:
 
 install: FRC
-	-for i in ${SUBDIR}; do \
-		(cd $$i; ${MAKE} ${MFLAGS} DESTDIR=${DESTDIR} install); done
+	for d in ${SUBDIR}; do \
+		${SUBDIR_MAKE} DESTDIR=${DESTDIR} install || exit 1; done
 
 clean:
 	/bin/rm -f a.out core *.s *.o *.dis *.elf *~ errs
-	for i in ${SUBDIR}; do (cd $$i; ${MAKE} ${MFLAGS} clean); done
+	for d in ${SUBDIR}; do ${SUBDIR_MAKE} clean; done

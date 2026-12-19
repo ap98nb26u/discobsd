@@ -20,7 +20,7 @@ fstat:          ${OBJS}
 		${ELF2AOUT} fstat.elf $@ && rm fstat.elf
 
 fstat.0:        ${MANSRC}
-		${MANROFF} ${MANSRC} > ${MAN}
+		${MANROFF} $< > ${MAN}
 
 clean:
 		rm -f *.o *.elf ${MAN} fstat *.elf *.dis tags *~
@@ -42,4 +42,4 @@ tags:           ${SRCS}
 # DO NOT PUT ANYTHING AFTER THIS LINE, IT WILL GO AWAY.
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-fstat: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+fstat: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

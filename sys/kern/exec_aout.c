@@ -28,6 +28,10 @@ int exec_aout_check(struct exec_params *epp)
 {
     int error;
     int i;
+#ifdef USER_I2D
+    u_int tsize;	/* text to reverse, from the start of the image */
+    u_int entry;
+#endif
 
     DEBUG("\texec_aout_check(): start\n");
 
@@ -45,6 +49,16 @@ int exec_aout_check(struct exec_params *epp)
 
     switch (N_GETMAGIC(epp->hdr.aout)) {
     case OMAGIC:
+#ifdef USER_I2D
+        /*
+         * The text is loaded through the data view, then its words are
+         * reversed for the instruction view: keep its length before it
+         * is folded into the data below.
+         */
+        tsize = epp->hdr.aout.a_text;
+        if (tsize & 3)		/* reversed a word at a time */
+            return ENOEXEC;
+#endif
         /*
          * OMAGIC text is writable, so the whole image is treated as data;
          * the text length is set to 0 (rather than the segment dropped)
@@ -103,12 +117,21 @@ int exec_aout_check(struct exec_params *epp)
      * flag) or data and bss running into the stack would only show up
      * as a jump into, or writes over, memory that is not the process's.
      */
+#ifdef USER_I2D
+    /* The entry point is an instruction view address, in the text. */
+    entry = epp->hdr.aout.a_entry;
+    if (entry < USER_TEXT_END - tsize || entry >= USER_TEXT_END) {
+        printf("exec: entry %x outside the text\n", entry);
+        return ENOEXEC;
+    }
+#else
     if ((epp->hdr.aout.a_entry & ~1) < (u_int)epp->data.vaddr ||
         (epp->hdr.aout.a_entry & ~1) >=
         (u_int)epp->data.vaddr + epp->data.len) {
         printf("exec: entry %x outside the image\n", epp->hdr.aout.a_entry);
         return ENOEXEC;
     }
+#endif
     if (epp->heap.vaddr > epp->stack.vaddr)
         return ENOMEM;
 
@@ -155,6 +178,10 @@ int exec_aout_check(struct exec_params *epp)
         return error;
     }
 
+#ifdef USER_I2D
+    /* Reverse the text's words, for the instruction view to run it. */
+    user_text_reverse((caddr_t)epp->data.vaddr, tsize);
+#endif
     exec_clear(epp);
     exec_setupstack(epp->hdr.aout.a_entry, epp);
 

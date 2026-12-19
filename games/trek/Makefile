@@ -29,7 +29,7 @@ trek:           ${OBJS}
 		${ELF2AOUT} trek.elf $@ && rm trek.elf
 
 ${MAN}:         ${MANSRC}
-		${MANROFF} ${MANSRC} > $@
+		${MANROFF} $< > $@
 
 clean:
 		rm -f *.o *.0 *.elf ${MAN} trek *.elf *.dis tags *~
@@ -41,4 +41,4 @@ install:        all
 #$(OBJS):        trek.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-trek: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+trek: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

@@ -24,4 +24,4 @@ install:        all
 $(OBJS): defs.h
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-adb: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+adb: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a

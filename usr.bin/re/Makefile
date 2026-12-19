@@ -27,9 +27,9 @@ ${OBJ}:         r.defs.h
 clean:
 		rm -f *.o *.elf re *.elf *.dis *~
 
-install:        all help.txt
+install:        all ${SRCDIR}/help.txt
 		${INSTALL} re ${DESTDIR}/usr/bin/re
-		cp -p help.txt ${DESTDIR}/usr/share/misc/re.help
+		cp -p ${SRCDIR}/help.txt ${DESTDIR}/usr/share/misc/re.help
 
 # --- auto-added: force relink when crt0.o/libc.a change ---
-re: $(TOPSRC)/lib/crt0.o $(TOPSRC)/lib/libc.a
+re: $(OBJTOP)/lib/crt0.o $(OBJTOP)/lib/libc.a
